@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Analisa Fishbone</title>
+<meta name="claude:search" content="Aplikasi web untuk membuat diagram fishbone (Ishikawa, tulang ikan, sebab-akibat) dengan faktor Man, Machine, Methode, Material dan Environment. Pengguna mengisi penyebab, menandai faktor yang tidak berpengaruh, mengisi why-why analysis dan tabel 5W2H, lalu mengekspor laporan ke PDF atau JPG. Tampilan putih bersih dengan sorotan kuning.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f2f4f5);--mute:light-dark(#5b6670,#a3adb6);--off:light-dark(#8a949d,#76818b);--line:light-dark(#cfd5da,#39434c);--soft:light-dark(#f3f4f5,#1a2026);--hi:#ffd84a;--onhi:#101418;--head:light-dark(#101418,#f2f4f5);--onhead:light-dark(#fff,#101418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:22px;font-weight:800}h2{font-size:28px;font-weight:800;line-height:1.1}h3{font-size:18px;font-weight:800}
+.wrap{max-width:1272px;margin:auto;padding-inline:16px}
+section{padding-block:36px}
+.hd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}.hd p{color:var(--mute);max-width:62ch}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600;cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,textarea,select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+textarea{resize:none;overflow:hidden;display:block;field-sizing:content}
+::placeholder{color:var(--off);opacity:1}
+:focus-visible{outline:3px solid var(--hi);outline-offset:1px;border-color:var(--ink)}
+label>span{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{border-bottom:1px solid var(--line);position:relative;z-index:5}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
+.bar h1{margin-right:auto;padding-right:12px}
+#pick{width:240px;flex:0 1 240px}
+details.m{position:relative}
+details.m summary{list-style:none;min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;font-weight:600;cursor:pointer}
+details.m summary::-webkit-details-marker{display:none}
+details.m[open] summary{border-color:var(--ink)}
+.pop{position:absolute;right:0;top:50px;width:290px;background:var(--bg);border:1px solid var(--ink);border-radius:8px;padding:12px;display:grid;gap:8px;box-shadow:0 10px 30px #0003}
+.pop button{text-align:left}.pop .go{text-align:center}
+.pop .ck{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:500}.pop .ck input{width:20px;min-height:20px;height:20px;accent-color:var(--ink)}
+details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:780px){.bar h1{flex:1 0 100%}#pick{flex:1 1 90px}}
+@media(max-width:430px){details.m{position:static}.pop{left:16px;right:16px;top:auto;margin-top:6px;width:auto}}
+</style>
+<header class="bar"><div class="wrap">
+<h1>Analisa Fishbone</h1>
+<select id="pick" aria-label="Pilih analisa"></select>
+<button id="undo" disabled>Urungkan</button>
+<details class="m" id="mfile"><summary>Berkas</summary><div class="pop">
+<button id="bnew">Analisa baru</button><button id="bdup">Duplikat analisa ini</button>
+<button id="bsave">Simpan cadangan (.json)</button><button id="bopen">Buka cadangan</button>
+<button id="bdel">Hapus analisa ini</button><input type="file" id="file" accept=".json,application/json" hidden></div></details>
+<details class="m x" id="mexp"><summary>Ekspor</summary><div class="pop">
+<label class="ck"><input type="checkbox" id="x1" checked>Diagram fishbone</label>
+<label class="ck"><input type="checkbox" id="x2" checked>Hasil verifikasi penyebab</label>
+<label class="ck"><input type="checkbox" id="x3" checked>Why-why analysis</label>
+<label class="ck"><input type="checkbox" id="x4" checked>Tabel 5W-2H</label>
+<label><span>Ukuran kertas PDF</span><select id="paper"><option value="A4">A4 mendatar</option><option value="A3">A3 mendatar</option></select></label>
+<button class="go" id="pdf">Unduh PDF</button><button class="go" id="jpg">Unduh JPG</button></div></details>
+</div></header>
+
+<style>
+#top{padding-block:22px 28px}
+.id{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px}
+.id label{grid-column:span 2}.id .p{grid-column:span 6}
+.p textarea{font-size:20px;font-weight:700;line-height:1.3}
+#note{margin-bottom:14px;color:var(--mute);font-size:14px}
+.fig{margin-top:22px;overflow-x:auto;border-block:1px solid var(--line)}
+.fig svg{display:block;width:100%;min-width:1000px;height:auto}
+.fig [data-go]{cursor:pointer}
+.sum{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;color:var(--mute)}.sum b{color:var(--ink)}
+@media(max-width:800px){.id label{grid-column:span 5}.id .p,.id label:last-child{grid-column:span 10}}
+</style>
+<main>
+<section id="top"><div class="wrap">
+<p id="note">Isi di bawah adalah contoh. Ubah langsung, atau pilih Berkas lalu Analisa baru untuk mulai kosong.</p>
+<div class="id" id="ident"></div>
+<div class="fig" id="fig" tabindex="0" role="region" aria-label="Diagram fishbone"></div>
+<div class="sum" id="sum"></div>
+</div></section>
+
+<style>
+#fac{background:var(--soft)}
+.fs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.f{grid-column:span 2;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.f:nth-child(n+4){grid-column:span 3}
+.fh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sw{display:flex;gap:8px;align-items:center;min-height:44px;padding:0;border:0;background:none;font-size:14px}
+.sw i{width:42px;height:24px;border-radius:12px;background:var(--off);position:relative;flex:none}
+.sw i::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.sw[aria-checked=true] i{background:var(--ink)}.sw[aria-checked=true] i::after{left:21px;background:var(--bg)}
+.f.off{border-style:dashed}.f.off h3{color:var(--off);text-decoration:line-through}
+.c{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.c.tidak .t,.f.off .t{color:var(--off);text-decoration:line-through}
+.cr{display:flex;gap:6px}.seg{display:flex;flex:1}
+.seg button{flex:1 1 auto;padding:6px;font-size:14px;border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg .ya[aria-pressed=true]{background:var(--hi);color:var(--onhi);border-color:var(--onhi)}
+.seg .tidak[aria-pressed=true]{background:var(--off);color:var(--bg);border-color:var(--off)}
+.del{flex:none;font-size:14px;padding:6px 10px;color:var(--mute)}
+.add{align-self:start;margin-top:auto}
+@media(max-width:1080px){.f,.f:nth-child(n+4){grid-column:span 3}.f:last-child{grid-column:span 6}}
+@media(max-width:740px){.f,.f:nth-child(n){grid-column:span 6}}
+</style>
+<section id="fac"><div class="wrap">
+<div class="hd"><h2>Faktor penyebab</h2><p>Matikan faktor yang tidak berpengaruh, atau beri status pada tiap penyebab. Yang tidak berpengaruh tetap tampil abu-abu di diagram.</p></div>
+<div class="fs" id="fs"></div></div></section>
+
+<style>
+.w{border-top:2px solid var(--ink);padding-block:16px 26px}
+.w h3 small{font-size:14px;font-weight:600;color:var(--mute);display:block}
+.wy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-block:12px}
+.wa{display:grid;grid-template-columns:3fr 3fr 1.4fr 1.4fr;gap:10px}
+.wa .r textarea{background:var(--hi);color:var(--onhi);border-color:var(--onhi);font-weight:600}.wa .r ::placeholder{color:#5c4c0b}
+.wy textarea,.wa textarea{min-height:72px}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:24px;color:var(--mute)}
+@media(max-width:900px){.wy{grid-template-columns:1fr}.wy textarea{min-height:44px}.wa{grid-template-columns:1fr 1fr}.wa .g{grid-column:span 2}}
+#hw{background:var(--soft)}
+.h{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--line)}
+.h th,.h td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+.h thead th{background:var(--ink);color:var(--bg)}
+.h tbody th{width:24%}.h tbody th small{display:block;font-weight:500;color:var(--mute);font-size:14px}
+@media(max-width:700px){.h thead{display:none}.h tr{display:grid}.h tbody th{width:auto;border-bottom:0}.h td{border:0;padding-top:0}.h td::before{content:attr(data-l);font-size:14px;font-weight:600;color:var(--mute)}.h tr+tr{border-top:1px solid var(--line)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:600;width:max-content;max-width:calc(100% - 32px);z-index:9}
+dialog{border:1px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px;max-width:380px}dialog::backdrop{background:#0008}dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+</style>
+<section id="ww"><div class="wrap">
+<div class="hd"><h2>Why-why analysis</h2><p>Setiap penyebab berstatus Berpengaruh otomatis masuk ke sini. Tanya “kenapa” sampai ketemu akar masalah; tidak harus lima kali.</p></div>
+<div id="ws"></div></div></section>
+<section id="hw"><div class="wrap">
+<div class="hd"><h2>Tabel 5W-2H</h2><p>Kolom kiri menjelaskan masalahnya, kolom kanan rencana perbaikannya.</p></div>
+<table class="h"><thead><tr><th>Aspek</th><th>Analisa masalah</th><th>Rencana perbaikan</th></tr></thead><tbody id="hb"></tbody></table></div></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><p>Hapus analisa ini? Analisa yang dihapus tidak bisa dikembalikan.</p><div><button id="dno">Batal</button><button id="dyes" class="go">Hapus</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FN=['Man','Machine','Methode','Material','Environment'];
+const FQ=['Skill, kelelahan, kepatuhan operator','Kondisi mesin, tool, jig, sensor','Prosedur, setting, jadwal PM','Bahan baku, part, konsumabel','Suhu, debu, getaran, pencahayaan'];
+const ST={cek:'Perlu dicek',ya:'Berpengaruh',tidak:'Tidak berpengaruh'};
+const H=[['What','Apa masalahnya?','Apa yang diperbaiki?'],['Why','Kenapa ini jadi masalah?','Kenapa perlu diperbaiki?'],['Where','Di mana terjadi?','Di mana dikerjakan?'],['When','Kapan terjadi?','Kapan dikerjakan?'],['Who','Siapa yang menemukan / terdampak?','Siapa yang mengerjakan?'],['How','Bagaimana kejadiannya?','Bagaimana caranya?'],['How much','Berapa besar kerugiannya?','Berapa biayanya?']];
+const ID=[['problem','Masalah (kepala ikan)','p','Contoh: motor conveyor sering trip'],['area','Area / mesin','',''],['tgl','Tanggal','',''],['tim','Tim analisa','s',''],['no','No. dokumen','s',''],['buat','Dibuat oleh','s',''],['periksa','Diperiksa oleh','s',''],['setuju','Disetujui oleh','s','']];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const tglID=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split('-').reverse().join('/'):s||'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const S=v=>typeof v==='string'?v:'';
+const cause=(t='',s='cek',n='',o={})=>({t,s,n,w:o.w||['','','','',''],r:o.r||'',a:o.a||'',p:o.p||'',d:o.d||''});
+const blank=()=>({id:uid(),problem:'',area:'',tgl:today(),tim:'',no:'',buat:'',periksa:'',setuju:'',f:FN.map(()=>({on:true,n:'',c:[cause()]})),h:H.map(()=>['',''])});
+// Menormalkan data dari berkas atau penyimpanan supaya bentuknya selalu lengkap
+const norm=d=>{const b=blank();if(!d||typeof d!=='object')return b;for(const k of['problem','area','tgl','tim','no','buat','periksa','setuju'])b[k]=S(d[k]);b.id=S(d.id)||b.id;if(d.sample)b.sample=true;
+ b.f=FN.map((_,i)=>{const f=d.f?.[i]||{};return{on:f.on!==false,n:S(f.n),c:(Array.isArray(f.c)?f.c:[]).map(c=>cause(S(c?.t),ST[c?.s]?c.s:'cek',S(c?.n),{w:[0,1,2,3,4].map(j=>S(c?.w?.[j])),r:S(c?.r),a:S(c?.a),p:S(c?.p),d:S(c?.d)}))}});
+ b.h=H.map((_,i)=>[S(d.h?.[i]?.[0]),S(d.h?.[i]?.[1])]);return b};
+const sample=()=>({...blank(),sample:true,problem:'Motor conveyor sering trip overload saat jam produksi',area:'Conveyor C-02',tim:'Maintenance shift 1',f:[
+ {on:true,n:'',c:[cause('Operator menaruh beban melebihi standar','tidak','Beban aktual 40 kg, standar maksimal 60 kg'),cause('Teknisi baru belum training cek arus motor')]},
+ {on:true,n:'',c:[cause('Bearing motor aus sehingga putaran berat','ya','Bearing kasar saat diputar tangan, arus naik ke 9,8 A',{w:['Putaran motor berat, arus naik di atas setting','Bearing sisi beban sudah aus','Grease di dalam bearing kering','Motor tidak pernah dilumasi ulang','Pelumasan tidak ada di checksheet PM'],r:'Item pelumasan bearing belum masuk checksheet PM',a:'Ganti bearing, tambah item pelumasan 3 bulanan di checksheet',p:'Maintenance'}),cause('Kopling motor dan gearbox tidak sejajar'),cause('Setting overload relay terlalu rendah','tidak','Setting 8,5 A, sesuai nameplate motor')]},
+ {on:true,n:'',c:[cause('Tidak ada batas arus untuk tindakan awal','ya','Checksheet hanya mencatat “OK / NG”',{w:['Kenaikan arus tidak ketahuan sebelum trip','Arus dicatat tanpa angka','Checksheet tidak punya kolom nilai ampere','',''],r:'Format checksheet tidak memuat nilai dan batas arus',a:'Revisi checksheet: kolom ampere dan batas peringatan',p:'Engineering'}),cause('Urutan start conveyor tidak sesuai instruksi kerja')]},
+ {on:true,n:'',c:[cause('Tipe grease tidak sesuai suhu kerja'),cause('Bearing pengganti bukan spesifikasi asli')]},
+ {on:false,n:'Suhu area 34 °C dan kipas motor bersih, masih dalam batas',c:[cause('Suhu area terlalu tinggi'),cause('Debu menutup kipas pendingin motor')]}],
+ h:[['Motor conveyor trip overload','Ganti bearing dan perbaiki checksheet PM'],['Line berhenti, target produksi tidak tercapai','Supaya trip tidak terulang'],['Conveyor C-02, panel motor utama','Conveyor C-02'],['Siang hari, setelah motor jalan sekitar 3 jam','Saat line berhenti akhir pekan'],['Ditemukan operator line','Teknisi maintenance'],['Arus naik bertahap lalu overload relay bekerja','Lepas motor, ganti bearing, lumasi, ukur arus ulang'],['4 kali trip, total henti 95 menit','Biaya bearing dan grease, diisi setelah penawaran']]});
+
+let all=[],cur=0,hist=[],last='',lastT=0,toastT;
+const D=()=>all[cur],KEY='fishbone-v1';
+const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,4500)};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({all,cur}))}catch{}window.claude?.hot?.snapshot?.(()=>({all,cur}))};
+// Dipanggil sesudah data berubah; ketikan beruntun digabung jadi satu langkah urungkan
+const changed=typing=>{const n=Date.now(),j=JSON.stringify(D());if(j===last)return;if(!typing||n-lastT>1200)hist.push(last);if(hist.length>60)hist.shift();lastT=typing?n:0;last=j;$('undo').disabled=!hist.length;store()};
+const openDoc=()=>{hist=[];lastT=0;last=JSON.stringify(D());$('undo').disabled=true;store();render()};
+
+/* ---------- teks dan diagram: satu tata letak untuk layar (SVG) dan ekspor (canvas) ---------- */
+const mc=document.createElement('canvas').getContext('2d');
+const FF='Manrope,system-ui,sans-serif';
+const wrap=(t,w,sz,wt=500)=>{mc.font=`${wt} ${sz}px ${FF}`;const out=[];for(const para of String(t||'').split('\n')){let l='';for(let word of para.split(/\s+/)){while(mc.measureText(word).width>w){let k=word.length;while(k>1&&mc.measureText(word.slice(0,k)).width>w)k--;if(l){out.push(l);l=''}out.push(word.slice(0,k));word=word.slice(k)}const n=l?l+' '+word:word;if(mc.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l)}while(out.length>1&&!out.at(-1))out.pop();return out};
+const tw=(t,sz,wt)=>{mc.font=`${wt} ${sz}px ${FF}`;return mc.measureText(t).width};
+const layout=(d,minH=0)=>{
+ const P=[],line=(x1,y1,x2,y2,c,w,dash)=>P.push({k:'l',x1,y1,x2,y2,c,w,dash}),rect=(x,y,w,h,c,s,dash,go)=>P.push({k:'r',x,y,w,h,c,s,dash,go}),text=(x,y,t,sz,wt,c,o={})=>P.push({k:'t',x,y,t,sz,wt,c,...o});
+ const W=1600,L=352,SL=100,SZ=18,LH=23,TW=312;
+ const F=d.f.map((f,i)=>{const cs=f.c.map((c,j)=>({s:f.on?c.s:'tidak',go:`f.${i}.c.${j}.t`,t:c.t.trim()})).filter(c=>c.t);let h=0;for(const c of cs){c.l=wrap(c.t,TW-(c.s==='cek'?0:4),SZ,c.s==='ya'?700:500);c.h=c.l.length*LH+26;h+=c.h}return{i,on:f.on,cs,h}});
+ const top=F.slice(0,3),bot=F.slice(3);let Ht=Math.max(210,...top.map(f=>f.h+44)),Hb=Math.max(210,...bot.map(f=>f.h+44));const ex=Math.max(0,minH-Ht-Hb-132);if(ex){const q=Ht/(Ht+Hb);Ht+=ex*q;Hb+=ex*(1-q)}
+ const LB=46,y0=20+LB,sp=y0+Ht,yb=sp+Hb,HT=yb+LB+20;
+ const JX=[488,878,1268,683,1073],head=1330;
+ const factor=(f)=>{const up=f.i<3,j=JX[f.i],ye=up?y0:yb,Hh=up?Ht:Hb,xa=y=>j-SL*Math.abs(y-sp)/Hh,col=f.on?'ink':'off';
+  line(j,sp,j-SL,ye,col,f.on?3.5:2.5,!f.on);
+  const free=(Hh-44-f.h)/(f.cs.length+1);let y=(up?y0+10:sp+16)+Math.max(0,free);
+  for(const c of f.cs){const yl=y+c.l.length*LH+8,x2=xa(yl),x1=x2-L,cc=c.s==='tidak'?'off':'ink';
+   if(c.s==='ya'){const w=Math.max(...c.l.map(t=>tw(t,SZ,700)));rect(x1,y,w+16,c.l.length*LH+6,'hi',null,0,c.go)}
+   c.l.forEach((t,n)=>text(x1+(c.s==='ya'?8:2),y+LH*n+19,t,SZ,c.s==='ya'?700:500,c.s==='ya'?'onhi':cc,{strike:c.s==='tidak',go:c.go}));
+   line(x1,yl,x2,yl,cc,c.s==='ya'?2.5:1.5,c.s==='tidak');
+   if(c.s!=='tidak')P.push({k:'a',x:x2,y:yl,c:cc});
+   y+=c.h+Math.max(0,free)}
+  const bw=f.on?190:212,by=up?ye-LB:ye;rect(j-SL-bw/2,by,bw,LB,f.on?'head':'bg',f.on?null:'off',!f.on,`f.${f.i}`);
+  if(f.on)text(j-SL,by+31,FN[f.i],22,800,'onhead',{mid:1,go:`f.${f.i}`});
+  else{text(j-SL,by+21,FN[f.i],18,800,'off',{mid:1,strike:1});text(j-SL,by+38,'Tidak berpengaruh',14,600,'off',{mid:1})}};
+ line(36,sp,head,sp,'ink',7);
+ P.push({k:'p',pts:[[36,sp],[8,sp-34],[8,sp+34]],c:'ink'});
+ F.forEach(factor);
+ // Kepala ikan
+ let hs=26,hl;const hw=196;do{hl=wrap(d.problem.trim()||'Tulis masalah',hw,hs,700);hs-=2}while(hl.length>9&&hs>14);hs+=2;const lh=hs*1.25,hh=Math.max(150,hl.length*lh+56),hx=head+4;
+ P.push({k:'p',pts:[[hx-6,sp],[hx+34,sp-hh/2],[W-8,sp-hh/2],[W-8,sp+hh/2],[hx+34,sp+hh/2]],c:'head',go:'problem'});
+ hl.forEach((t,n)=>text(hx+46,sp-hl.length*lh/2+lh*n+hs*.98,t,hs,700,'onhead',{go:'problem'}));
+ // Keterangan status, di ruang kosong kanan bawah
+ const kx=1350,ky=HT-104;if(ky>sp+hh/2+10){rect(kx,ky,20,16,'hi');text(kx+32,ky+14,'Berpengaruh',16,600,'ink');line(kx,ky+42,kx+20,ky+42,'ink',2);text(kx+32,ky+48,'Perlu dicek',16,600,'ink');line(kx,ky+76,kx+20,ky+76,'off',2,1);text(kx+32,ky+82,'Tidak berpengaruh',16,600,'off',{strike:1})}
+ return{W,H:HT,P}};
+const toSVG=({W,H,P})=>{const v=c=>`var(--${c})`,g=p=>p.go?` data-go="${p.go}"`:'';return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fishbone: ${esc(D().problem)}" font-family="${FF}">`+P.map(p=>p.k==='l'?`<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${v(p.c)}" stroke-width="${p.w}"${p.dash?' stroke-dasharray="7 5"':''}/>`:p.k==='r'?`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="4" fill="${v(p.c)}"${p.s?` stroke="${v(p.s)}" stroke-width="2"`:''}${p.dash?' stroke-dasharray="7 5"':''}${g(p)}/>`:p.k==='p'?`<polygon points="${p.pts.join(' ')}" fill="${v(p.c)}"${g(p)}/>`:p.k==='a'?`<path d="M${p.x} ${p.y}l-11 -5v10z" fill="${v(p.c)}"/>`:`<text x="${p.x}" y="${p.y}" font-size="${p.sz}" font-weight="${p.wt}" fill="${v(p.c)}"${p.mid?' text-anchor="middle"':''}${p.strike?' text-decoration="line-through"':''}${g(p)}>${esc(p.t)}</text>`).join('')+'</svg>'};
+const PAL={bg:'#fff',ink:'#101418',mute:'#5b6670',off:'#87919a',line:'#b9c1c7',soft:'#f3f4f5',hi:'#ffd84a',onhi:'#101418',head:'#101418',onhead:'#fff'};
+const paint=(c,P)=>{for(const p of P){c.setLineDash(p.dash?[7,5]:[]);const col=PAL[p.c];c.fillStyle=c.strokeStyle=col;
+ if(p.k==='l'){c.lineWidth=p.w;c.beginPath();c.moveTo(p.x1,p.y1);c.lineTo(p.x2,p.y2);c.stroke()}
+ else if(p.k==='r'){c.fillRect(p.x,p.y,p.w,p.h);if(p.s){c.strokeStyle=PAL[p.s];c.lineWidth=p.sw||2;c.strokeRect(p.x,p.y,p.w,p.h)}}
+ else if(p.k==='p'||p.k==='a'){const q=p.pts||[[p.x,p.y],[p.x-11,p.y-5],[p.x-11,p.y+5]];c.beginPath();q.forEach((a,i)=>i?c.lineTo(...a):c.moveTo(...a));c.closePath();c.fill()}
+ else{c.font=`${p.wt} ${p.sz}px ${FF}`;c.textAlign=p.mid?'center':'left';c.fillText(p.t,p.x,p.y);if(p.strike&&p.t){const w=c.measureText(p.t).width,x=p.mid?p.x-w/2:p.x;c.fillRect(x,p.y-p.sz*.31,w,1.3)}}}c.setLineDash([])};
+
+/* ---------- formulir ---------- */
+const ta=(p,v,ph='',cl='',lab='')=>`<textarea rows="1" id="${p}" data-p="${p}" class="${cl}" placeholder="${esc(ph)}"${lab?` aria-label="${esc(lab)}"`:''}>${esc(v)}</textarea>`;
+const grow=()=>{if(CSS.supports('field-sizing','content'))return;document.querySelectorAll('textarea').forEach(e=>{e.style.height='auto';e.style.height=e.scrollHeight+2+'px'})};
+const draw=()=>{const d=D();$('fig').innerHTML=toSVG(layout(d));const n={ya:0,cek:0,tidak:0};d.f.forEach(f=>f.c.forEach(c=>{if(c.t.trim())n[f.on?c.s:'tidak']++}));
+ const off=FN.filter((_,i)=>!d.f[i].on);$('sum').innerHTML=`<span><b>${n.ya}</b> berpengaruh</span><span><b>${n.cek}</b> perlu dicek</span><span><b>${n.tidak}</b> tidak berpengaruh</span>${off.length?`<span>Faktor dimatikan: <b>${off.join(', ')}</b></span>`:''}`;$('note').hidden=!d.sample;
+ $('pick').innerHTML=all.map((a,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(a.problem.trim()||'Analisa tanpa judul')}</option>`).join('')};
+const active=d=>d.f.flatMap((f,i)=>f.on?f.c.map((c,j)=>({c,i,j})).filter(x=>x.c.s==='ya'):[]);
+const render=()=>{const d=D();
+ $('ident').innerHTML=ID.map(([k,l,cl,ph])=>`<label class="${cl}"><span>${l}</span>${k==='problem'?ta(k,d[k],ph):`<input id="${k}" data-p="${k}" type="${k==='tgl'?'date':'text'}" value="${esc(d[k])}">`}</label>`).join('');
+ $('fs').innerHTML=d.f.map((f,i)=>`<div class="f${f.on?'':' off'}" id="f.${i}"><div class="fh"><h3>${FN[i]}</h3><button class="sw" id="sw${i}" role="switch" aria-checked="${f.on}" aria-label="Faktor ${FN[i]} berpengaruh" data-act="fac" data-i="${i}">${f.on?'Dianalisa':'Tidak berpengaruh'}<i></i></button></div>
+ ${f.on?'':`<label><span>Alasan tidak berpengaruh</span>${ta(`f.${i}.n`,f.n,'Hasil cek atau bukti')}</label>`}
+ ${f.c.map((c,j)=>`<div class="c ${c.s}">${ta(`f.${i}.c.${j}.t`,c.t,FQ[i],'t',`Penyebab ${j+1} ${FN[i]}`)}${f.on?`<div class="cr"><div class="seg" role="group" aria-label="Status">${[['cek','Cek'],['ya','Berpengaruh'],['tidak','Tidak']].map(([s,l])=>`<button class="${s}" id="s${i}-${j}-${s}" title="${ST[s]}" aria-pressed="${c.s===s}" data-act="st" data-i="${i}" data-j="${j}" data-s="${s}">${l}</button>`).join('')}</div><button class="del" data-act="del" data-i="${i}" data-j="${j}" aria-label="Hapus penyebab ${j+1} ${FN[i]}">Hapus</button></div>${c.s==='cek'?'':ta(`f.${i}.c.${j}.n`,c.n,c.s==='ya'?'Bukti atau hasil pengecekan':'Alasan tidak berpengaruh','','Bukti atau alasan')}`:''}</div>`).join('')}
+ <button class="add" data-act="add" data-i="${i}">Tambah penyebab</button></div>`).join('');
+ const A=active(d);$('ws').innerHTML=A.map(({c,i,j})=>{const b=`f.${i}.c.${j}`;return`<div class="w"><h3><small>${FN[i]}</small><span data-t="${b}.t">${esc(c.t||'Penyebab belum diisi')}</span></h3><div class="wy">${c.w.map((w,k)=>`<label><span>Why ${k+1}</span>${ta(`${b}.w.${k}`,w,k?'Kenapa itu terjadi?':'Kenapa terjadi?')}</label>`).join('')}</div><div class="wa"><label class="r g"><span>Akar masalah</span>${ta(b+'.r',c.r,'Kesimpulan akar masalah')}</label><label class="g"><span>Tindakan perbaikan</span>${ta(b+'.a',c.a,'Tindakan agar tidak terulang')}</label><label><span>PIC</span><input id="${b}.p" data-p="${b}.p" value="${esc(c.p)}"></label><label><span>Target selesai</span><input type="date" id="${b}.d" data-p="${b}.d" value="${esc(c.d)}"></label></div></div>`}).join('')||'<p class="empty">Belum ada penyebab berstatus Berpengaruh. Tandai satu di bagian Faktor penyebab, nanti kolom why-why muncul di sini.</p>';
+ $('hb').innerHTML=H.map((h,i)=>`<tr><th scope="row">${h[0]}</th>${[0,1].map(k=>`<td data-l="${k?'Rencana perbaikan':'Analisa masalah'}">${ta(`h.${i}.${k}`,d.h[i][k],h[k+1],'',`${h[0]}, ${k?'rencana perbaikan':'analisa masalah'}`)}</td>`).join('')}</tr>`).join('');
+ draw();grow()};
+const redo=()=>{const a=document.activeElement?.id;render();if(a)$(a)?.focus({preventScroll:true})};
+document.querySelector('main').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const k=p.split('.'),l=k.pop();let o=D();for(const x of k)o=o[x];o[l]=e.target.value;delete D().sample;changed(true);if(p==='problem'||/^f\.\d\.c\.\d+\.t$/.test(p)){draw();document.querySelectorAll('[data-t]').forEach(s=>{if(s.dataset.t===p)s.textContent=e.target.value||'Penyebab belum diisi'})}else $('note').hidden=true;grow()});
+document.querySelector('main').addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){const el=$(g.dataset.go);el?.scrollIntoView({block:'center'});if(el?.matches('textarea'))el.focus({preventScroll:true});return}
+ const b=e.target.closest('[data-act]');if(!b)return;const{act,i,j,s}=b.dataset,f=D().f[i];
+ if(act==='fac')f.on=!f.on;if(act==='st')f.c[j].s=s;if(act==='del')f.c.splice(j,1);if(act==='add')f.c.push(cause());
+ delete D().sample;changed();redo();if(act==='add')$(`f.${i}.c.${f.c.length-1}.t`).focus();if(act==='del')toast('Penyebab dihapus. Pilih Urungkan untuk mengembalikan.')});
+$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();all[cur]=JSON.parse(last);lastT=0;$('undo').disabled=!hist.length;store();render()};
+$('pick').onchange=e=>{cur=+e.target.value;openDoc()};
+const close=()=>{$('mfile').open=$('mexp').open=false};
+document.addEventListener('click',e=>{for(const m of['mfile','mexp'])if(!$(m).contains(e.target))$(m).open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('bnew').onclick=()=>{all.push(blank());cur=all.length-1;close();openDoc();$('problem').focus()};
+$('bdup').onclick=()=>{const c=norm(structuredClone(D()));c.id=uid();delete c.sample;c.problem=(c.problem+' (salinan)').trim();all.push(c);cur=all.length-1;close();openDoc()};
+$('bdel').onclick=()=>{close();$('dlg').showModal()};$('dno').onclick=()=>$('dlg').close();
+$('dyes').onclick=()=>{$('dlg').close();all.splice(cur,1);if(!all.length)all.push(blank());cur=Math.min(cur,all.length-1);openDoc()};
+$('bopen').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),x=Array.isArray(j)?j:[j];if(!x.length||!x.every(a=>Array.isArray(a?.f)))throw 0;x.forEach(a=>{const n=norm(a);n.id=uid();all.push(n)});cur=all.length-1;close();openDoc();toast('Cadangan dibuka.')}catch{toast('Berkas ini bukan cadangan fishbone yang valid.')}};
+
+/* ---------- ekspor ---------- */
+const inClaude=!!window.claude?.use;
+const dl=inClaude?window.claude.use('downloads').catch(()=>null):null;
+const save=async(filename,data)=>{if(inClaude){const x=await dl;if(!x){toast('Unduhan tidak tersedia di tampilan ini. Buka halaman ini di claude.ai dengan akun yang punya akses.');return}try{await x.save({filename,data});toast('Berkas '+filename+' siap.')}catch{toast('Unduhan dibatalkan atau ditolak.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);toast('Berkas '+filename+' diunduh.')};
+const fname=()=>'Fishbone_'+((D().problem.trim()||'analisa').normalize('NFKD').replace(/[^A-Za-z0-9]+/g,'_').slice(0,50).replace(/^_|_$/g,'')||'analisa')+'_'+(D().tgl||today());
+const PW=1684,PH=1191,M=52;
+const pages=(d,opt)=>{const pg=[];let P,y;const t=(x,yy,s,sz,wt,c='ink',o={})=>P.push({k:'t',x,y:yy,t:s,sz,wt,c,...o}),r=(x,yy,w,h,c,s,sw)=>P.push({k:'r',x,y:yy,w,h,c,s,sw});
+ const cut=(s,w,sz,wt)=>{const l=wrap(s,w,sz,wt);return l.length>1?l[0].slice(0,-1)+'…':l[0]};
+ const page=()=>{P=[];pg.push(P);const first=pg.length===1;
+  if(!first){t(M,M+18,cut('Analisa Fishbone: '+(d.problem||''),1250,18,700),18,700);P.push({k:'l',x1:M,y1:M+34,x2:PW-M,y2:M+34,c:'ink',w:2});y=M+66;return}
+  const pl=wrap(d.problem||'Masalah belum diisi',900,26,800).slice(0,2);t(M,M+16,'Analisa Fishbone',18,700,'mute');pl.forEach((s,i)=>t(M,M+50+i*32,s,26,800));
+  const bx=PW-M-540;[['Dibuat',d.buat],['Diperiksa',d.periksa],['Disetujui',d.setuju]].forEach(([l,v],i)=>{r(bx+i*180,M-6,180,30,'soft','line',1);r(bx+i*180,M+24,180,76,'bg','line',1);t(bx+i*180+90,M+15,l,15,700,'ink',{mid:1});t(bx+i*180+90,M+90,cut(v,164,15,600),15,600,'ink',{mid:1})});
+  const my=M+(pl.length>1?116:100);let mx=M;for(const[l,v]of[['Area / mesin',d.area],['Tanggal',tglID(d.tgl)],['Tim',d.tim],['No. dokumen',d.no]])if(v){const a=l+': ',b=cut(v,300,16,700);t(mx,my,a,16,500,'mute');mx+=tw(a,16,500)+5;t(mx,my,b,16,700);mx+=tw(b,16,700)+30}
+  P.push({k:'l',x1:M,y1:my+16,x2:PW-M,y2:my+16,c:'ink',w:2});y=my+46};
+ const bottom=PH-M-26,SZ=16,LH=22;
+ // Tabel dengan kepala kolom yang diulang di halaman berikutnya
+ const table=(title,cols,rows)=>{const sum=cols.reduce((a,c)=>a+c[1],0),cw=cols.map(c=>c[1]/sum*(PW-2*M)),X=cw.map((_,i)=>M+cw.slice(0,i).reduce((a,b)=>a+b,0));
+  const hd=()=>{cols.forEach((c,i)=>{r(X[i],y,cw[i],34,'head','head',1);t(X[i]+9,y+23,c[0],16,700,'onhead')});y+=34};
+  const R=rows.map(row=>row.map((c,i)=>{const o=typeof c==='object'?c:{t:c};return{...o,l:wrap(o.t,cw[i]-18,SZ,o.b?700:500)}}));
+  const th=66+R.reduce((a,o)=>a+Math.max(...o.map(c=>c.l.length))*LH+14,0);if(y+150>bottom||(y+th>bottom&&th<=bottom-M-66))page();t(M,y+16,title,24,800);y+=32;hd();
+  for(const row of R){let L=row.map(c=>c.l),n=Math.max(...L.map(l=>l.length));
+   while(n>0){const fit=Math.floor((bottom-y-14)/LH);if(fit<n&&(n*LH+14<=bottom-M-134||fit<1)){page();hd();continue}
+    const k=Math.min(n,fit),h=k*LH+14;row.forEach((c,i)=>{r(X[i],y,cw[i],h,c.hi&&c.t?'hi':'bg','line',1);L[i].slice(0,k).forEach((s,q)=>t(X[i]+9,y+23+q*LH,s,SZ,c.b?700:500,c.c||'ink'))});y+=h;L=L.map(l=>l.slice(k));n-=k}}
+  y+=40};
+ page();
+ if(opt[0]){const G=layout(d,(bottom-y)/((PW-2*M)/1600)),s=Math.min((PW-2*M)/G.W,(bottom-y)/G.H);P.push({k:'g',G,s,x:M+((PW-2*M)-G.W*s)/2,y:y+Math.max(0,(bottom-y-G.H*s)/2)});y=bottom}
+ if(opt[1]){const rows=[];d.f.forEach((f,i)=>{if(!f.on)rows.push([{t:FN[i],b:1},'Seluruh faktor',{t:ST.tidak,c:'mute'},f.n||'-']);else f.c.forEach(c=>{if(c.t.trim())rows.push([{t:FN[i],b:1},c.t,{t:ST[c.s],b:c.s==='ya',hi:c.s==='ya',c:c.s==='tidak'?'mute':'ink'},c.n||'-'])})});if(rows.length)table('Hasil verifikasi penyebab',[['Faktor',12],['Penyebab',36],['Status',15],['Bukti / alasan',37]],rows)}
+ if(opt[2]){const rows=active(d).map(({c,i})=>[{t:FN[i]+': '+(c.t||'-'),b:1},...c.w.map(w=>w||'-'),{t:c.r,hi:1,b:1},c.a||'-',c.p||'-',tglID(c.d)||'-']);if(rows.length)table('Why-why analysis',[['Penyebab',14],['Why 1',11],['Why 2',11],['Why 3',11],['Why 4',11],['Why 5',11],['Akar masalah',13],['Perbaikan',14],['PIC',9],['Target',8]],rows)}
+ if(opt[3])table('Tabel 5W-2H',[['Aspek',12],['Analisa masalah',44],['Rencana perbaikan',44]],H.map((h,i)=>[{t:h[0],b:1},d.h[i][0]||'-',d.h[i][1]||'-']));
+ pg.forEach((p,i)=>p.push({k:'t',x:PW-M-90,y:PH-34,t:`Halaman ${i+1} / ${pg.length}`,sz:14,wt:500,c:'mute'}));return pg};
+const drawPage=(c,p)=>{c.fillStyle='#fff';c.fillRect(0,0,PW,PH);for(const q of p){if(q.k==='g'){c.save();c.translate(q.x,q.y);c.scale(q.s,q.s);paint(c,q.G.P);c.restore()}else paint(c,[q])}};
+const blobOf=cv=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('canvas')),'image/jpeg',.93));
+const mk=(w,h)=>{const cv=document.createElement('canvas');cv.width=Math.round(w);cv.height=Math.round(h);return cv};
+// PDF ditulis langsung: tiap halaman berisi satu gambar JPEG resolusi cetak
+const makePDF=async(pg,paper)=>{const[w,h]=paper==='A3'?[1190.55,841.89]:[841.89,595.28],sc=paper==='A3'?2.1:1.7,enc=new TextEncoder(),parts=[],off=[];let len=0;const put=b=>{b=typeof b==='string'?enc.encode(b):b;parts.push(b);len+=b.length},obj=(n,s)=>{off[n]=len;put(`${n} 0 obj\n${s}\nendobj\n`)};
+ put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${pg.length}/Kids[${pg.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
+ for(let i=0;i<pg.length;i++){const cv=mk(PW*sc,PH*sc),c=cv.getContext('2d');c.scale(sc,sc);drawPage(c,pg[i]);const j=new Uint8Array(await(await blobOf(cv)).arrayBuffer()),n=3+i*3,s=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);obj(n+1,`<</Length ${s.length}>>\nstream\n${s}\nendstream`);
+  off[n+2]=len;put(`${n+2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);put(j);put('\nendstream\nendobj\n');cv.width=0}
+ const N=3+pg.length*3,x=len;put(`xref\n0 ${N}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})};
+const makeJPG=async pg=>{const n=pg.length,sc=Math.min(1.7,Math.sqrt(16e6/(PW*PH*n))),cv=mk(PW*sc,PH*sc*n),c=cv.getContext('2d');pg.forEach((p,i)=>{c.setTransform(sc,0,0,sc,0,PH*sc*i);drawPage(c,p)});return blobOf(cv)};
+const run=async kind=>{const opt=[1,2,3,4].map(i=>$('x'+i).checked);if(!opt.some(Boolean)){toast('Pilih minimal satu isi laporan.');return}const b=[$('pdf'),$('jpg')];b.forEach(x=>x.disabled=true);try{await document.fonts.ready;const pg=pages(D(),opt);await save(fname()+(kind==='pdf'?'.pdf':'.jpg'),kind==='pdf'?await makePDF(pg,$('paper').value):await makeJPG(pg));close()}catch(e){console.error(e);toast('Ekspor gagal. Coba kurangi isi laporan lalu ulangi.')}b.forEach(x=>x.disabled=false)};
+$('pdf').onclick=()=>run('pdf');$('jpg').onclick=()=>run('jpg');
+$('bsave').onclick=()=>{close();save(fname()+'.json',new Blob([JSON.stringify(D(),null,1)],{type:'application/json'}))};
+
+let begun=false;
+const start=s=>{if(begun)return;begun=true;let x=s?.all?s:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}if(Array.isArray(x?.all)&&x.all.length){all=x.all.map(norm);cur=Math.min(Math.max(0,x.cur|0),all.length-1)}else all=[sample()];openDoc();
+ Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 18px Manrope'))).then(draw).catch(()=>{})};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
