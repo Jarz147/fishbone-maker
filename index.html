@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Analisa Fishbone</title>
-<meta name="claude:search" content="Aplikasi web untuk membuat diagram fishbone (Ishikawa, tulang ikan, sebab-akibat) dengan faktor Man, Machine, Methode, Material dan Environment. Pengguna mengisi penyebab, menandai faktor yang tidak berpengaruh, mengisi why-why analysis dan tabel 5W2H, lalu mengekspor laporan ke PDF atau JPG. Tampilan putih bersih dengan sorotan kuning.">
+<meta name="claude:search" content="Aplikasi web untuk membuat diagram fishbone (Ishikawa, tulang ikan, sebab-akibat) dengan faktor Man, Machine, Methode, Material dan Environment. Pengguna mengisi penyebab, menandai faktor yang tidak berpengaruh, mengisi why-why analysis dan tabel 5W2H, lalu mengekspor laporan ke PDF atau JPG. Setelah ekspor, form kosong lagi dan analisa tersimpan di log. Tampilan putih bersih dengan sorotan kuning.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -33,7 +33,6 @@ label>span{display:block;font-size:14px;font-weight:600;color:var(--mute);margin
 .bar{border-bottom:1px solid var(--line);position:relative;z-index:5}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
 .bar h1{margin-right:auto;padding-right:12px}
-#pick{width:240px;flex:0 1 240px}
 details.m{position:relative}
 details.m summary{list-style:none;min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:6px;font-weight:600;cursor:pointer}
 details.m summary::-webkit-details-marker{display:none}
@@ -42,17 +41,17 @@ details.m[open] summary{border-color:var(--ink)}
 .pop button{text-align:left}.pop .go{text-align:center}
 .pop .ck{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:500}.pop .ck input{width:20px;min-height:20px;height:20px;accent-color:var(--ink)}
 details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-width:780px){.bar h1{flex:1 0 100%}#pick{flex:1 1 90px}}
-@media(max-width:430px){details.m{position:static}.pop{left:16px;right:16px;top:auto;margin-top:6px;width:auto}}
+@media(max-width:780px){.bar h1{flex:1 0 100%}}
+@media(max-width:430px){.bar .wrap>button,details.m summary{padding-inline:10px}details.m{position:static}.pop{left:16px;right:16px;top:auto;margin-top:6px;width:auto}}
 </style>
 <header class="bar"><div class="wrap">
 <h1>Analisa Fishbone</h1>
-<select id="pick" aria-label="Pilih analisa"></select>
+<button id="golog">Log</button>
 <button id="undo" disabled>Urungkan</button>
 <details class="m" id="mfile"><summary>Berkas</summary><div class="pop">
-<button id="bnew">Analisa baru</button><button id="bdup">Duplikat analisa ini</button>
-<button id="bsave">Simpan cadangan (.json)</button><button id="bopen">Buka cadangan</button>
-<button id="bdel">Hapus analisa ini</button><input type="file" id="file" accept=".json,application/json" hidden></div></details>
+<button id="bnew">Kosongkan form</button><button id="bex">Isi dengan contoh</button>
+<button id="bsave">Simpan cadangan log (.json)</button><button id="bopen">Buka cadangan</button>
+<input type="file" id="file" accept=".json,application/json" hidden></div></details>
 <details class="m x" id="mexp"><summary>Ekspor</summary><div class="pop">
 <label class="ck"><input type="checkbox" id="x1" checked>Diagram fishbone</label>
 <label class="ck"><input type="checkbox" id="x2" checked>Hasil verifikasi penyebab</label>
@@ -76,7 +75,7 @@ details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <main>
 <section id="top"><div class="wrap">
-<p id="note">Isi di bawah adalah contoh. Ubah langsung, atau pilih Berkas lalu Analisa baru untuk mulai kosong.</p>
+<p id="note"></p>
 <div class="id" id="ident"></div>
 <div class="fig" id="fig" tabindex="0" role="region" aria-label="Diagram fishbone"></div>
 <div class="sum" id="sum"></div>
@@ -133,9 +132,23 @@ dialog{border:1px solid var(--ink);border-radius:10px;background:var(--bg);color
 <section id="hw"><div class="wrap">
 <div class="hd"><h2>Tabel 5W-2H</h2><p>Kolom kiri menjelaskan masalahnya, kolom kanan rencana perbaikannya.</p></div>
 <table class="h"><thead><tr><th>Aspek</th><th>Analisa masalah</th><th>Rencana perbaikan</th></tr></thead><tbody id="hb"></tbody></table></div></section>
+
+<style>
+#log{scroll-margin-top:8px}
+#q{max-width:320px}
+.g{display:grid;grid-template-columns:150px minmax(0,1.5fr) minmax(0,1.5fr) auto;gap:8px 20px;align-items:start;border-top:1px solid var(--line);padding-block:14px}
+#ls>.g:first-child{border-top:2px solid var(--ink)}
+.g small{display:block;font-size:14px;color:var(--mute)}.g b{font-weight:700}
+.g .ac{display:flex;flex-wrap:wrap;gap:6px}.g button{font-size:14px;padding:6px 11px}
+@media(max-width:980px){.g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g .dt,.g .ac{grid-column:1/-1}}
+@media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="log"><div class="wrap">
+<div class="hd"><h2 id="lh">Log analisa</h2><input id="q" type="search" placeholder="Cari masalah, area, akar masalah" aria-label="Cari log"></div>
+<div id="ls"></div></div></section>
 </main>
 <div id="toast" role="status" hidden></div>
-<dialog id="dlg"><p>Hapus analisa ini? Analisa yang dihapus tidak bisa dikembalikan.</p><div><button id="dno">Batal</button><button id="dyes" class="go">Hapus</button></div></dialog>
+<dialog id="dlg"><p>Hapus “<b id="dt"></b>” dari log? Analisa yang dihapus tidak bisa dikembalikan.</p><div><button id="dno">Batal</button><button id="dyes" class="go">Hapus</button></div></dialog>
 
 <script>
 {
@@ -151,9 +164,9 @@ const tglID=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split('-').reverse().join('/'):s||'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const S=v=>typeof v==='string'?v:'';
 const cause=(t='',s='cek',n='',o={})=>({t,s,n,w:o.w||['','','','',''],r:o.r||'',a:o.a||'',p:o.p||'',d:o.d||''});
-const blank=()=>({id:uid(),problem:'',area:'',tgl:today(),tim:'',no:'',buat:'',periksa:'',setuju:'',f:FN.map(()=>({on:true,n:'',c:[cause()]})),h:H.map(()=>['',''])});
+const blank=()=>({problem:'',area:'',tgl:today(),tim:'',no:'',buat:'',periksa:'',setuju:'',f:FN.map(()=>({on:true,n:'',c:[cause()]})),h:H.map(()=>['',''])});
 // Menormalkan data dari berkas atau penyimpanan supaya bentuknya selalu lengkap
-const norm=d=>{const b=blank();if(!d||typeof d!=='object')return b;for(const k of['problem','area','tgl','tim','no','buat','periksa','setuju'])b[k]=S(d[k]);b.id=S(d.id)||b.id;if(d.sample)b.sample=true;
+const norm=d=>{const b=blank();if(!d||typeof d!=='object')return b;for(const k of['problem','area','tgl','tim','no','buat','periksa','setuju'])b[k]=S(d[k]);if(S(d.log))b.log=d.log;if(d.sample)b.sample=true;
  b.f=FN.map((_,i)=>{const f=d.f?.[i]||{};return{on:f.on!==false,n:S(f.n),c:(Array.isArray(f.c)?f.c:[]).map(c=>cause(S(c?.t),ST[c?.s]?c.s:'cek',S(c?.n),{w:[0,1,2,3,4].map(j=>S(c?.w?.[j])),r:S(c?.r),a:S(c?.a),p:S(c?.p),d:S(c?.d)}))}});
  b.h=H.map((_,i)=>[S(d.h?.[i]?.[0]),S(d.h?.[i]?.[1])]);return b};
 const sample=()=>({...blank(),sample:true,problem:'Motor conveyor sering trip overload saat jam produksi',area:'Conveyor C-02',tim:'Maintenance shift 1',f:[
@@ -164,13 +177,18 @@ const sample=()=>({...blank(),sample:true,problem:'Motor conveyor sering trip ov
  {on:false,n:'Suhu area 34 °C dan kipas motor bersih, masih dalam batas',c:[cause('Suhu area terlalu tinggi'),cause('Debu menutup kipas pendingin motor')]}],
  h:[['Motor conveyor trip overload','Ganti bearing dan perbaiki checksheet PM'],['Line berhenti, target produksi tidak tercapai','Supaya trip tidak terulang'],['Conveyor C-02, panel motor utama','Conveyor C-02'],['Siang hari, setelah motor jalan sekitar 3 jam','Saat line berhenti akhir pekan'],['Ditemukan operator line','Teknisi maintenance'],['Arus naik bertahap lalu overload relay bekerja','Lepas motor, ganti bearing, lumasi, ukur arus ulang'],['4 kali trip, total henti 95 menit','Biaya bearing dan grease, diisi setelah penawaran']]});
 
-let all=[],cur=0,hist=[],last='',lastT=0,toastT;
-const D=()=>all[cur],KEY='fishbone-v1';
+let draft=blank(),log=[],delId='',hist=[],last='',lastT=0,toastT;
+// Benar bila form belum berisi apa pun (tanggal tidak dihitung)
+const empty=d=>!ID.some(([k])=>k!=='tgl'&&d[k].trim())&&d.f.every(f=>f.on&&!f.n.trim()&&f.c.every(c=>![c.t,c.n,c.r,c.a,c.p,c.d,...c.w].some(x=>x.trim())))&&!d.h.flat().some(x=>x.trim());
+// Entri log: {id, at: waktu ekspor atau 0, opt: isi laporan, paper, d: data analisa}
+const entry=e=>({id:S(e?.id)||uid(),at:+e?.at||0,opt:[0,1,2,3].map(i=>e?.opt?.[i]!==false),paper:e?.paper==='A3'?'A3':'A4',d:norm(e?.d)});
+const D=()=>draft,KEY='fishbone-v1';
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,4500)};
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({all,cur}))}catch{}window.claude?.hot?.snapshot?.(()=>({all,cur}))};
+const store=()=>{const s={draft,log};window.claude?.hot?.snapshot?.(()=>s);try{localStorage.setItem(KEY,JSON.stringify(s));return true}catch{return false}};
 // Dipanggil sesudah data berubah; ketikan beruntun digabung jadi satu langkah urungkan
 const changed=typing=>{const n=Date.now(),j=JSON.stringify(D());if(j===last)return;if(!typing||n-lastT>1200)hist.push(last);if(hist.length>60)hist.shift();lastT=typing?n:0;last=j;$('undo').disabled=!hist.length;store()};
-const openDoc=()=>{hist=[];lastT=0;last=JSON.stringify(D());$('undo').disabled=true;store();render()};
+// Mengganti isi form; isi sebelumnya tetap bisa dikembalikan lewat Urungkan
+const setDraft=d=>{const old=last;draft=d;last=JSON.stringify(d);if(old&&old!==last)hist.push(old);lastT=0;$('undo').disabled=!hist.length;store();render()};
 
 /* ---------- teks dan diagram: satu tata letak untuk layar (SVG) dan ekspor (canvas) ---------- */
 const mc=document.createElement('canvas').getContext('2d');
@@ -217,9 +235,9 @@ const paint=(c,P)=>{for(const p of P){c.setLineDash(p.dash?[7,5]:[]);const col=P
 /* ---------- formulir ---------- */
 const ta=(p,v,ph='',cl='',lab='')=>`<textarea rows="1" id="${p}" data-p="${p}" class="${cl}" placeholder="${esc(ph)}"${lab?` aria-label="${esc(lab)}"`:''}>${esc(v)}</textarea>`;
 const grow=()=>{if(CSS.supports('field-sizing','content'))return;document.querySelectorAll('textarea').forEach(e=>{e.style.height='auto';e.style.height=e.scrollHeight+2+'px'})};
+const note=()=>{const d=D(),e=d.log&&log.some(x=>x.id===d.log);$('note').hidden=!e&&!d.sample;$('note').textContent=e?'Mengedit analisa dari log. Ekspor akan memperbarui entri yang sama.':'Isi di bawah adalah contoh.'};
 const draw=()=>{const d=D();$('fig').innerHTML=toSVG(layout(d));const n={ya:0,cek:0,tidak:0};d.f.forEach(f=>f.c.forEach(c=>{if(c.t.trim())n[f.on?c.s:'tidak']++}));
- const off=FN.filter((_,i)=>!d.f[i].on);$('sum').innerHTML=`<span><b>${n.ya}</b> berpengaruh</span><span><b>${n.cek}</b> perlu dicek</span><span><b>${n.tidak}</b> tidak berpengaruh</span>${off.length?`<span>Faktor dimatikan: <b>${off.join(', ')}</b></span>`:''}`;$('note').hidden=!d.sample;
- $('pick').innerHTML=all.map((a,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(a.problem.trim()||'Analisa tanpa judul')}</option>`).join('')};
+ const off=FN.filter((_,i)=>!d.f[i].on);$('sum').innerHTML=`<span><b>${n.ya}</b> berpengaruh</span><span><b>${n.cek}</b> perlu dicek</span><span><b>${n.tidak}</b> tidak berpengaruh</span>${off.length?`<span>Faktor dimatikan: <b>${off.join(', ')}</b></span>`:''}`;note()};
 const active=d=>d.f.flatMap((f,i)=>f.on?f.c.map((c,j)=>({c,i,j})).filter(x=>x.c.s==='ya'):[]);
 const render=()=>{const d=D();
  $('ident').innerHTML=ID.map(([k,l,cl,ph])=>`<label class="${cl}"><span>${l}</span>${k==='problem'?ta(k,d[k],ph):`<input id="${k}" data-p="${k}" type="${k==='tgl'?'date':'text'}" value="${esc(d[k])}">`}</label>`).join('');
@@ -231,30 +249,42 @@ const render=()=>{const d=D();
  $('hb').innerHTML=H.map((h,i)=>`<tr><th scope="row">${h[0]}</th>${[0,1].map(k=>`<td data-l="${k?'Rencana perbaikan':'Analisa masalah'}">${ta(`h.${i}.${k}`,d.h[i][k],h[k+1],'',`${h[0]}, ${k?'rencana perbaikan':'analisa masalah'}`)}</td>`).join('')}</tr>`).join('');
  draw();grow()};
 const redo=()=>{const a=document.activeElement?.id;render();if(a)$(a)?.focus({preventScroll:true})};
-document.querySelector('main').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const k=p.split('.'),l=k.pop();let o=D();for(const x of k)o=o[x];o[l]=e.target.value;delete D().sample;changed(true);if(p==='problem'||/^f\.\d\.c\.\d+\.t$/.test(p)){draw();document.querySelectorAll('[data-t]').forEach(s=>{if(s.dataset.t===p)s.textContent=e.target.value||'Penyebab belum diisi'})}else $('note').hidden=true;grow()});
+document.querySelector('main').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const k=p.split('.'),l=k.pop();let o=D();for(const x of k)o=o[x];o[l]=e.target.value;delete D().sample;changed(true);if(p==='problem'||/^f\.\d\.c\.\d+\.t$/.test(p)){draw();document.querySelectorAll('[data-t]').forEach(s=>{if(s.dataset.t===p)s.textContent=e.target.value||'Penyebab belum diisi'})}else note();grow()});
 document.querySelector('main').addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){const el=$(g.dataset.go);el?.scrollIntoView({block:'center'});if(el?.matches('textarea'))el.focus({preventScroll:true});return}
  const b=e.target.closest('[data-act]');if(!b)return;const{act,i,j,s}=b.dataset,f=D().f[i];
  if(act==='fac')f.on=!f.on;if(act==='st')f.c[j].s=s;if(act==='del')f.c.splice(j,1);if(act==='add')f.c.push(cause());
  delete D().sample;changed();redo();if(act==='add')$(`f.${i}.c.${f.c.length-1}.t`).focus();if(act==='del')toast('Penyebab dihapus. Pilih Urungkan untuk mengembalikan.')});
-$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();all[cur]=JSON.parse(last);lastT=0;$('undo').disabled=!hist.length;store();render()};
-$('pick').onchange=e=>{cur=+e.target.value;openDoc()};
+$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();draft=JSON.parse(last);lastT=0;$('undo').disabled=!hist.length;store();render()};
 const close=()=>{$('mfile').open=$('mexp').open=false};
 document.addEventListener('click',e=>{for(const m of['mfile','mexp'])if(!$(m).contains(e.target))$(m).open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-$('bnew').onclick=()=>{all.push(blank());cur=all.length-1;close();openDoc();$('problem').focus()};
-$('bdup').onclick=()=>{const c=norm(structuredClone(D()));c.id=uid();delete c.sample;c.problem=(c.problem+' (salinan)').trim();all.push(c);cur=all.length-1;close();openDoc()};
-$('bdel').onclick=()=>{close();$('dlg').showModal()};$('dno').onclick=()=>$('dlg').close();
-$('dyes').onclick=()=>{$('dlg').close();all.splice(cur,1);if(!all.length)all.push(blank());cur=Math.min(cur,all.length-1);openDoc()};
+const up=()=>scrollTo({top:0});
+$('bnew').onclick=()=>{close();setDraft(blank());up();toast('Form dikosongkan. Pilih Urungkan untuk mengembalikan.')};
+$('bex').onclick=()=>{close();setDraft(sample());up()};
+$('golog').onclick=()=>$('log').scrollIntoView();
+const roots=d=>active(d).map(x=>x.c.r.trim()).filter(Boolean);
+const drawLog=()=>{const q=$('q').value.trim().toLowerCase(),L=log.filter(e=>!q||[e.d.problem,e.d.area,e.d.tim,e.d.no,...roots(e.d)].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.at-a.at);
+ $('golog').textContent=`Log (${log.length})`;$('q').hidden=!log.length;
+ $('ls').innerHTML=L.map(e=>{const d=e.d,R=roots(d),t=esc(d.problem.trim()||'Tanpa judul');return`<div class="g"><div class="dt"><small>${e.at?'Diekspor':'Belum diekspor'}</small>${e.at?esc(new Date(e.at).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})):''}</div><div><b>${t}</b><small>${esc([d.area,d.no].filter(x=>x.trim()).join(', '))}</small></div><div><small>Akar masalah</small>${R.length?R.map(esc).join('<br>'):'Belum diisi'}</div><div class="ac">${[['pdf','PDF'],['jpg','JPG'],['edit','Edit'],['hapus','Hapus']].map(([a,l])=>`<button data-l="${a}" data-id="${esc(e.id)}" aria-label="${l} ${t}">${l}</button>`).join('')}</div></div>`}).join('')||`<p class="empty">${log.length?'Tidak ada log yang cocok dengan pencarian.':'Belum ada log. Setelah Anda mengekspor PDF atau JPG, analisanya tercatat di sini dan form kembali kosong.'}</p>`};
+$('q').oninput=drawLog;
+$('ls').onclick=async ev=>{const b=ev.target.closest('[data-l]');if(!b)return;const e=log.find(x=>x.id===b.dataset.id);if(!e)return;const a=b.dataset.l;
+ if(a==='edit'){setDraft({...norm(structuredClone(e.d)),log:e.id});up();return}
+ if(a==='hapus'){delId=e.id;$('dt').textContent=e.d.problem.trim()||'Tanpa judul';$('dlg').showModal();return}
+ b.disabled=true;try{if(await make(a,e.d,e.opt,e.paper)&&!e.at){e.at=Date.now();store();drawLog()}}catch(x){console.error(x);toast('Ekspor gagal. Coba lagi.')}b.disabled=false};
+$('dno').onclick=()=>$('dlg').close();
+$('dyes').onclick=()=>{$('dlg').close();log=log.filter(e=>e.id!==delId);store();drawLog();note()};
+// Tab lain di browser yang sama memakai log yang sama
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{log=(JSON.parse(e.newValue).log||[]).map(entry);drawLog();note()}catch{}});
 $('bopen').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),x=Array.isArray(j)?j:[j];if(!x.length||!x.every(a=>Array.isArray(a?.f)))throw 0;x.forEach(a=>{const n=norm(a);n.id=uid();all.push(n)});cur=all.length-1;close();openDoc();toast('Cadangan dibuka.')}catch{toast('Berkas ini bukan cadangan fishbone yang valid.')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),x=Array.isArray(j?.log)?j.log:(Array.isArray(j)?j:[j]).map(d=>({d}));if(!x.length||!x.every(a=>Array.isArray(a?.d?.f)))throw 0;const N=x.map(entry).filter(a=>!log.some(b=>b.id===a.id));log.push(...N);close();const ok=store();drawLog();$('log').scrollIntoView();toast(ok?`${N.length} analisa ditambahkan ke log.`:'Cadangan terbuka, tetapi browser menolak menyimpannya.')}catch{toast('Berkas ini bukan cadangan fishbone yang valid.')}};
 
 /* ---------- ekspor ---------- */
 const inClaude=!!window.claude?.use;
 const dl=inClaude?window.claude.use('downloads').catch(()=>null):null;
-const save=async(filename,data)=>{if(inClaude){const x=await dl;if(!x){toast('Unduhan tidak tersedia di tampilan ini. Buka halaman ini di claude.ai dengan akun yang punya akses.');return}try{await x.save({filename,data});toast('Berkas '+filename+' siap.')}catch{toast('Unduhan dibatalkan atau ditolak.')}return}
- const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);toast('Berkas '+filename+' diunduh.')};
-const fname=()=>'Fishbone_'+((D().problem.trim()||'analisa').normalize('NFKD').replace(/[^A-Za-z0-9]+/g,'_').slice(0,50).replace(/^_|_$/g,'')||'analisa')+'_'+(D().tgl||today());
+const save=async(filename,data)=>{if(inClaude){const x=await dl;if(!x){toast('Unduhan tidak tersedia di tampilan ini. Buka halaman ini di claude.ai dengan akun yang punya akses.');return false}try{await x.save({filename,data});return true}catch{toast('Unduhan dibatalkan.');return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);return true};
+const fname=d=>'Fishbone_'+((d.problem.trim()||'analisa').normalize('NFKD').replace(/[^A-Za-z0-9]+/g,'_').slice(0,50).replace(/^_|_$/g,'')||'analisa')+'_'+(d.tgl||today());
 const PW=1684,PH=1191,M=52;
 const pages=(d,opt)=>{const pg=[];let P,y;const t=(x,yy,s,sz,wt,c='ink',o={})=>P.push({k:'t',x,y:yy,t:s,sz,wt,c,...o}),r=(x,yy,w,h,c,s,sw)=>P.push({k:'r',x,y:yy,w,h,c,s,sw});
  const cut=(s,w,sz,wt)=>{const l=wrap(s,w,sz,wt);return l.length>1?l[0].slice(0,-1)+'…':l[0]};
@@ -291,12 +321,22 @@ const makePDF=async(pg,paper)=>{const[w,h]=paper==='A3'?[1190.55,841.89]:[841.89
   off[n+2]=len;put(`${n+2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);put(j);put('\nendstream\nendobj\n');cv.width=0}
  const N=3+pg.length*3,x=len;put(`xref\n0 ${N}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})};
 const makeJPG=async pg=>{const n=pg.length,sc=Math.min(1.7,Math.sqrt(16e6/(PW*PH*n))),cv=mk(PW*sc,PH*sc*n),c=cv.getContext('2d');pg.forEach((p,i)=>{c.setTransform(sc,0,0,sc,0,PH*sc*i);drawPage(c,p)});return blobOf(cv)};
-const run=async kind=>{const opt=[1,2,3,4].map(i=>$('x'+i).checked);if(!opt.some(Boolean)){toast('Pilih minimal satu isi laporan.');return}const b=[$('pdf'),$('jpg')];b.forEach(x=>x.disabled=true);try{await document.fonts.ready;const pg=pages(D(),opt);await save(fname()+(kind==='pdf'?'.pdf':'.jpg'),kind==='pdf'?await makePDF(pg,$('paper').value):await makeJPG(pg));close()}catch(e){console.error(e);toast('Ekspor gagal. Coba kurangi isi laporan lalu ulangi.')}b.forEach(x=>x.disabled=false)};
+const make=async(kind,d,opt,paper)=>{await document.fonts.ready;const pg=pages(d,opt);return save(fname(d)+'.'+kind,kind==='pdf'?await makePDF(pg,paper):await makeJPG(pg))};
+// Ekspor dari form: unduh, catat ke log, lalu kosongkan form
+const run=async kind=>{const opt=[1,2,3,4].map(i=>$('x'+i).checked),paper=$('paper').value;if(!D().problem.trim()){close();toast('Isi kolom Masalah dulu sebelum ekspor.');$('problem').focus();return}if(!opt.some(Boolean)){toast('Pilih minimal satu isi laporan.');return}
+ const b=[$('pdf'),$('jpg')];b.forEach(x=>x.disabled=true);
+ try{const d=norm(structuredClone(D()));if(await make(kind,d,opt,paper)){const id=d.log&&log.some(e=>e.id===d.log)?d.log:uid();delete d.log;delete d.sample;log=log.filter(e=>e.id!==id);log.push({id,at:Date.now(),opt,paper,d});
+  D().log=id;last=JSON.stringify(D());setDraft(blank());close();drawLog();up();toast(store()?'Ekspor selesai. Analisa masuk log dan form siap dipakai lagi.':'Ekspor selesai, tetapi browser menolak menyimpan log. Simpan cadangan lewat Berkas.')}}
+ catch(e){console.error(e);toast('Ekspor gagal. Coba kurangi isi laporan lalu ulangi.')}b.forEach(x=>x.disabled=false)};
 $('pdf').onclick=()=>run('pdf');$('jpg').onclick=()=>run('jpg');
-$('bsave').onclick=()=>{close();save(fname()+'.json',new Blob([JSON.stringify(D(),null,1)],{type:'application/json'}))};
+$('bsave').onclick=async()=>{close();const L=[...log];if(!empty(D())){const d=norm(structuredClone(D()));delete d.log;L.push({id:uid(),at:0,opt:[true,true,true,true],paper:'A4',d})}if(!L.length){toast('Log masih kosong.');return}if(await save('Log_Fishbone_'+today()+'.json',new Blob([JSON.stringify({log:L},null,1)],{type:'application/json'})))toast('Cadangan disimpan.')};
 
 let begun=false;
-const start=s=>{if(begun)return;begun=true;let x=s?.all?s:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}if(Array.isArray(x?.all)&&x.all.length){all=x.all.map(norm);cur=Math.min(Math.max(0,x.cur|0),all.length-1)}else all=[sample()];openDoc();
+const start=s=>{if(begun)return;begun=true;let x=s?.draft||s?.all?s:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}
+ // Data versi lama ({all, cur}): analisa yang terbuka jadi isi form, sisanya masuk log
+ if(Array.isArray(x?.all)){const A=x.all.map(norm).filter(d=>!d.sample&&!empty(d)),c=x.all[x.cur|0],o=c&&!c.sample&&!empty(norm(c))?norm(c):null;x={draft:o,log:A.filter(d=>JSON.stringify(d)!==JSON.stringify(o)).map(d=>({d}))}}
+ if(x){log=(Array.isArray(x.log)?x.log:[]).map(entry);const d=norm(x.draft);draft=empty(d)?blank():d}
+ last=JSON.stringify(draft);store();render();drawLog();
  Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 18px Manrope'))).then(draw).catch(()=>{})};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
