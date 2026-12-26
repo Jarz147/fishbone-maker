@@ -42,7 +42,7 @@ details.m[open] summary{border-color:var(--ink)}
 .pop .ck{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:500}.pop .ck input{width:20px;min-height:20px;height:20px;accent-color:var(--ink)}
 details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:780px){.bar h1{flex:1 0 100%}}
-@media(max-width:430px){.bar .wrap>button,details.m summary{padding-inline:10px}details.m{position:static}.pop{left:16px;right:16px;top:auto;margin-top:6px;width:auto}}
+@media(max-width:430px){.bar .wrap{gap:6px}.bar .wrap>button,details.m summary{padding-inline:9px;font-size:14px}details.m{position:static}.pop{left:16px;right:16px;top:auto;margin-top:6px;width:auto}}
 </style>
 <header class="bar"><div class="wrap">
 <h1>Analisa Fishbone</h1>
@@ -68,7 +68,7 @@ details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .p textarea{font-size:20px;font-weight:700;line-height:1.3}
 #note{margin-bottom:14px;color:var(--mute);font-size:14px}
 .fig{margin-top:22px;overflow-x:auto;border-block:1px solid var(--line)}
-.fig svg{display:block;width:100%;min-width:1000px;height:auto}
+.fig svg{display:block;width:100%;height:auto}
 .fig [data-go]{cursor:pointer}
 .sum{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;color:var(--mute)}.sum b{color:var(--ink)}
 @media(max-width:800px){.id label{grid-column:span 5}.id .p,.id label:last-child{grid-column:span 10}}
@@ -99,7 +99,8 @@ details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg .tidak[aria-pressed=true]{background:var(--off);color:var(--bg);border-color:var(--off)}
 .del{flex:none;font-size:14px;padding:6px 10px;color:var(--mute)}
-.rt textarea{background:var(--hi);color:var(--onhi);border-color:var(--onhi);font-weight:700}.rt textarea:placeholder-shown{background:var(--bg);color:var(--ink);border:2px solid var(--hi)}.rt ::placeholder{color:var(--mute);font-weight:500}.rt span{color:var(--ink);font-weight:700}
+.rt{background:var(--hi);color:var(--onhi);border-radius:6px;padding:9px 12px;font-weight:700;overflow-wrap:anywhere}.rt small{display:block;font-size:14px;font-weight:600}
+.act summary{cursor:pointer;font-size:14px;font-weight:600;min-height:44px;padding:11px 0}.act div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.act .g{grid-column:span 2;display:block;border:0;padding:0}
 .y{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px;align-items:start}.y>span{font-size:14px;font-weight:700;padding-top:12px}.y .t,.y .k{grid-column:span 2}.y .k.x{grid-column:auto}
 .aw{margin-left:58px;justify-self:start;font-size:14px;padding:6px 12px}
 .add{align-self:start;margin-top:auto}
@@ -107,18 +108,12 @@ details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:740px){.f,.f:nth-child(n){grid-column:span 6}}
 </style>
 <section id="fac"><div class="wrap">
-<div class="hd"><h2>Faktor penyebab</h2><p>Isi mulai dari Why 1, tambah why sampai ketemu akar masalah, lalu tulis di kotak kuning. Faktor yang tidak berpengaruh bisa dimatikan.</p></div>
+<div class="hd"><h2>Faktor penyebab</h2><p>Isi mulai dari Why 1, lalu tambah why seperlunya. Why terakhir otomatis menjadi akar masalah. Faktor yang tidak berpengaruh bisa dimatikan.</p></div>
 <div class="fs" id="fs"></div></div></section>
 
 <style>
-.w{border-top:2px solid var(--ink);padding-block:16px 26px}
-.w h3 small{font-size:14px;font-weight:600;color:var(--mute);display:block}
-.w ol{list-style:none;margin:10px 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px 26px}.w li{position:relative;max-width:34ch}.w li b{display:block;font-size:14px;color:var(--mute)}
-.w li+li::before{content:"";position:absolute;left:-18px;top:28px;border:5px solid transparent;border-left:7px solid var(--ink)}
-.w h3 span{background:var(--hi);color:var(--onhi);padding:4px 10px;border-radius:4px;display:inline-block;margin-top:4px}.w h3 .no{background:var(--soft);color:var(--mute)}
-.wa{display:grid;grid-template-columns:4fr 1.4fr 1.4fr;gap:10px}
 .empty{border:1px dashed var(--line);border-radius:8px;padding:24px;color:var(--mute)}
-@media(max-width:700px){.wa{grid-template-columns:1fr 1fr}.wa .g{grid-column:span 2;display:block;border:0;padding:0}}
+@media(max-width:420px){.f{padding:14px 12px}.y .k.x{grid-column:span 2}.y .del{grid-column:2/4;justify-self:end}.act div{grid-template-columns:1fr}.act .g{grid-column:auto}.seg button{padding-inline:4px}}
 #hw{background:var(--soft)}
 .h{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--line)}
 .h th,.h td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
@@ -128,9 +123,6 @@ details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:600;width:max-content;max-width:calc(100% - 32px);z-index:9}
 dialog{border:1px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px;max-width:380px}dialog::backdrop{background:#0008}dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 </style>
-<section id="ww"><div class="wrap">
-<div class="hd"><h2>Why-why dan tindakan perbaikan</h2><p>Rangkuman otomatis dari faktor di atas. Lengkapi tindakan, PIC, dan target selesai.</p></div>
-<div id="ws"></div></div></section>
 <section id="hw"><div class="wrap">
 <div class="hd"><h2>Tabel 5W-2H</h2><p>Kolom kiri menjelaskan masalahnya, kolom kanan rencana perbaikannya.</p></div>
 <table class="h"><thead><tr><th>Aspek</th><th>Analisa masalah</th><th>Rencana perbaikan</th></tr></thead><tbody id="hb"></tbody></table></div></section>
@@ -165,25 +157,28 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const tglID=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split('-').reverse().join('/'):s||'';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const S=v=>typeof v==='string'?v:'';
-// Penyebab: t = Why 1, w = Why 2 dan seterusnya, r = akar masalah, a/p/d = tindakan, PIC, target
+// Penyebab: t = Why 1, w = Why 2 dan seterusnya, a/p/d = tindakan, PIC, target. Why terakhir yang terisi = akar masalah
 const WMAX=10,trim=w=>{w=w.map(S).slice(0,WMAX-1);while(w.length&&!w.at(-1).trim())w.pop();return w};
-const cause=(t='',s='cek',n='',o={})=>({t,s,n,w:o.w||[],r:o.r||'',a:o.a||'',p:o.p||'',d:o.d||''});
+const root=c=>[c.t,...c.w].map(x=>x.trim()).filter(Boolean).at(-1)||'';
+const cause=(t='',s='cek',n='',o={})=>({t,s,n,w:o.w||[],a:o.a||'',p:o.p||'',d:o.d||''});
 const blank=()=>({problem:'',area:'',tgl:today(),tim:'',no:'',buat:'',periksa:'',setuju:'',f:FN.map(()=>({on:true,n:'',c:[cause()]})),h:H.map(()=>['',''])});
 // Menormalkan data dari berkas atau penyimpanan supaya bentuknya selalu lengkap
+// Data lama punya kolom akar masalah sendiri: pindahkan jadi why terakhir
+const oldRoot=(w,t,r)=>{r=r.trim();return r&&r!==([t,...w].at(-1)||'').trim()?[...w,r]:w};
 const norm=d=>{const b=blank();if(!d||typeof d!=='object')return b;for(const k of['problem','area','tgl','tim','no','buat','periksa','setuju'])b[k]=S(d[k]);if(S(d.log))b.log=d.log;if(d.sample)b.sample=true;
- b.f=FN.map((_,i)=>{const f=d.f?.[i]||{};return{on:f.on!==false,n:S(f.n),c:(Array.isArray(f.c)?f.c:[]).map(c=>cause(S(c?.t),ST[c?.s]?c.s:'cek',S(c?.n),{w:trim(Array.isArray(c?.w)?c.w:[]),r:S(c?.r),a:S(c?.a),p:S(c?.p),d:S(c?.d)}))}});
+ b.f=FN.map((_,i)=>{const f=d.f?.[i]||{};return{on:f.on!==false,n:S(f.n),c:(Array.isArray(f.c)?f.c:[]).map(c=>cause(S(c?.t),ST[c?.s]?c.s:'cek',S(c?.n),{w:oldRoot(trim(Array.isArray(c?.w)?c.w:[]),S(c?.t),S(c?.r)),a:S(c?.a),p:S(c?.p),d:S(c?.d)}))}});
  b.h=H.map((_,i)=>[S(d.h?.[i]?.[0]),S(d.h?.[i]?.[1])]);return b};
 const sample=()=>({...blank(),sample:true,problem:'Motor conveyor sering trip overload saat jam produksi',area:'Conveyor C-02',tim:'Maintenance shift 1',f:[
  {on:true,n:'',c:[cause('Operator menaruh beban melebihi standar','tidak','Beban aktual 40 kg, standar maksimal 60 kg'),cause('Teknisi baru belum training cek arus motor')]},
- {on:true,n:'',c:[cause('Bearing motor aus sehingga putaran berat','ya','Bearing kasar saat diputar tangan, arus naik ke 9,8 A',{w:['Grease di dalam bearing kering','Motor tidak pernah dilumasi ulang'],r:'Item pelumasan bearing belum masuk checksheet PM',a:'Ganti bearing, tambah item pelumasan 3 bulanan di checksheet',p:'Maintenance'}),cause('Kopling motor dan gearbox tidak sejajar'),cause('Setting overload relay terlalu rendah','tidak','Setting 8,5 A, sesuai nameplate motor')]},
- {on:true,n:'',c:[cause('Tidak ada batas arus untuk tindakan awal','ya','Checksheet hanya mencatat “OK / NG”',{w:['Arus dicatat tanpa angka'],r:'Format checksheet tidak memuat nilai dan batas arus',a:'Revisi checksheet: kolom ampere dan batas peringatan',p:'Engineering'}),cause('Urutan start conveyor tidak sesuai instruksi kerja')]},
+ {on:true,n:'',c:[cause('Bearing motor aus sehingga putaran berat','ya','Bearing kasar saat diputar tangan, arus naik ke 9,8 A',{w:['Grease di dalam bearing kering','Motor tidak pernah dilumasi ulang','Item pelumasan bearing belum masuk checksheet PM'],a:'Ganti bearing, tambah item pelumasan 3 bulanan di checksheet',p:'Maintenance'}),cause('Kopling motor dan gearbox tidak sejajar'),cause('Setting overload relay terlalu rendah','tidak','Setting 8,5 A, sesuai nameplate motor')]},
+ {on:true,n:'',c:[cause('Tidak ada batas arus untuk tindakan awal','ya','Checksheet hanya mencatat “OK / NG”',{w:['Arus dicatat tanpa angka','Format checksheet tidak memuat nilai dan batas arus'],a:'Revisi checksheet: kolom ampere dan batas peringatan',p:'Engineering'}),cause('Urutan start conveyor tidak sesuai instruksi kerja')]},
  {on:true,n:'',c:[cause('Tipe grease tidak sesuai suhu kerja'),cause('Bearing pengganti bukan spesifikasi asli')]},
  {on:false,n:'Suhu area 34 °C dan kipas motor bersih, masih dalam batas',c:[cause('Suhu area terlalu tinggi'),cause('Debu menutup kipas pendingin motor')]}],
  h:[['Motor conveyor trip overload','Ganti bearing dan perbaiki checksheet PM'],['Line berhenti, target produksi tidak tercapai','Supaya trip tidak terulang'],['Conveyor C-02, panel motor utama','Conveyor C-02'],['Siang hari, setelah motor jalan sekitar 3 jam','Saat line berhenti akhir pekan'],['Ditemukan operator line','Teknisi maintenance'],['Arus naik bertahap lalu overload relay bekerja','Lepas motor, ganti bearing, lumasi, ukur arus ulang'],['4 kali trip, total henti 95 menit','Biaya bearing dan grease, diisi setelah penawaran']]});
 
-let draft=blank(),log=[],delId='',hist=[],last='',lastT=0,toastT;
+let figW=0,draft=blank(),log=[],delId='',hist=[],last='',lastT=0,toastT;
 // Benar bila form belum berisi apa pun (tanggal tidak dihitung)
-const empty=d=>!ID.some(([k])=>k!=='tgl'&&d[k].trim())&&d.f.every(f=>f.on&&!f.n.trim()&&f.c.every(c=>![c.t,c.n,c.r,c.a,c.p,c.d,...c.w].some(x=>x.trim())))&&!d.h.flat().some(x=>x.trim());
+const empty=d=>!ID.some(([k])=>k!=='tgl'&&d[k].trim())&&d.f.every(f=>f.on&&!f.n.trim()&&f.c.every(c=>![c.t,c.n,c.a,c.p,c.d,...c.w].some(x=>x.trim())))&&!d.h.flat().some(x=>x.trim());
 // Entri log: {id, at: waktu ekspor atau 0, opt: isi laporan, paper, d: data analisa}
 const entry=e=>({id:S(e?.id)||uid(),at:+e?.at||0,opt:[0,1,2,3].map(i=>e?.opt?.[i]!==false),paper:e?.paper==='A3'?'A3':'A4',d:norm(e?.d)});
 const D=()=>draft,KEY='fishbone-v1';
@@ -192,22 +187,22 @@ const store=()=>{const s={draft,log};window.claude?.hot?.snapshot?.(()=>s);try{l
 // Dipanggil sesudah data berubah; ketikan beruntun digabung jadi satu langkah urungkan
 const changed=typing=>{const n=Date.now(),j=JSON.stringify(D());if(j===last)return;if(!typing||n-lastT>1200)hist.push(last);if(hist.length>60)hist.shift();lastT=typing?n:0;last=j;$('undo').disabled=!hist.length;store()};
 // Mengganti isi form; isi sebelumnya tetap bisa dikembalikan lewat Urungkan
-const setDraft=d=>{const old=last;draft=d;last=JSON.stringify(d);if(old&&old!==last)hist.push(old);lastT=0;$('undo').disabled=!hist.length;store();render()};
+const setDraft=d=>{opened.clear();const old=last;draft=d;last=JSON.stringify(d);if(old&&old!==last)hist.push(old);lastT=0;$('undo').disabled=!hist.length;store();render()};
 
 /* ---------- teks dan diagram: satu tata letak untuk layar (SVG) dan ekspor (canvas) ---------- */
 const mc=document.createElement('canvas').getContext('2d');
 const FF='Manrope,system-ui,sans-serif';
 const wrap=(t,w,sz,wt=500)=>{mc.font=`${wt} ${sz}px ${FF}`;const out=[];for(const para of String(t||'').split('\n')){let l='';for(let word of para.split(/\s+/)){while(mc.measureText(word).width>w){let k=word.length;while(k>1&&mc.measureText(word.slice(0,k)).width>w)k--;if(l){out.push(l);l=''}out.push(word.slice(0,k));word=word.slice(k)}const n=l?l+' '+word:word;if(mc.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l)}while(out.length>1&&!out.at(-1))out.pop();return out};
 const tw=(t,sz,wt)=>{mc.font=`${wt} ${sz}px ${FF}`;return mc.measureText(t).width};
+// Tiap penyebab jadi satu blok: akar masalah (why terakhir) paling atas, turun sampai Why 1
+const blocks=(d,TW,SZ,LH)=>d.f.map((f,i)=>{const cs=f.c.map((c,j)=>{const s=f.on?c.s:'tidak',b=`f.${i}.c.${j}`,no=s==='tidak';
+  let B=[c.t,...c.w].map((w,k)=>({k,t:w.trim(),go:k?`${b}.w.${k-1}`:b+'.t'})).filter(x=>x.t);if(no)B=B.slice(0,1);
+  B=B.reverse().map((x,n)=>{const hi=!no&&n===0,wt=hi?800:500;return{hi,wt,go:x.go,l:wrap((no?'':`Why ${x.k+1}: `)+x.t,hi?TW-16:TW,SZ,wt)}});
+  const h=B.reduce((a,x)=>a+x.l.length*LH+(x.hi?12:3),0);return{s,B,th:h,h:h+26}}).filter(c=>c.B.length);return{i,on:f.on,cs,h:cs.reduce((a,c)=>a+c.h,0)}});
 const layout=(d,minH=0)=>{
  const P=[],line=(x1,y1,x2,y2,c,w,dash)=>P.push({k:'l',x1,y1,x2,y2,c,w,dash}),rect=(x,y,w,h,c,s,dash,go)=>P.push({k:'r',x,y,w,h,c,s,dash,go}),text=(x,y,t,sz,wt,c,o={})=>P.push({k:'t',x,y,t,sz,wt,c,...o});
  const W=1600,L=352,SZ=17,LH=22,TW=306;
- // Tiap penyebab jadi satu blok: akar masalah paling atas, lalu Why 1, Why 2, ...
- const F=d.f.map((f,i)=>{const cs=f.c.map((c,j)=>{const s=f.on?c.s:'tidak',b=`f.${i}.c.${j}`,no=s==='tidak',B=[];
-   if(!no&&c.r.trim())B.push({hi:1,go:b+'.r',l:wrap(c.r.trim(),TW-16,SZ,800)});
-   if(c.t.trim())B.push({go:b+'.t',wt:s==='ya'?700:500,l:wrap((no?'':'Why 1: ')+c.t.trim(),TW,SZ,s==='ya'?700:500)});
-   if(!no)c.w.forEach((w,k)=>{if(w.trim())B.push({go:`${b}.w.${k}`,wt:500,l:wrap(`Why ${k+2}: `+w.trim(),TW,SZ,500)})});
-   const h=B.reduce((a,x)=>a+x.l.length*LH+(x.hi?12:3),0);return{s,B,th:h,h:h+26}}).filter(c=>c.B.length);return{i,on:f.on,cs,h:cs.reduce((a,c)=>a+c.h,0)}});
+ const F=blocks(d,TW,SZ,LH);
  const top=F.slice(0,3),bot=F.slice(3);let Ht=Math.max(210,...top.map(f=>f.h+44)),Hb=Math.max(210,...bot.map(f=>f.h+44));const ex=Math.max(0,minH-Ht-Hb-132);if(ex){const q=Ht/(Ht+Hb);Ht+=ex*q;Hb+=ex*(1-q)}
  // Kemiringan tulang dikurangi bila blok tinggi, supaya teks tidak menyentuh tulang
  const SL=Math.min(100,...F.flatMap(f=>f.cs.map(c=>32*(f.i<3?Ht:Hb)/c.th)));
@@ -235,6 +230,20 @@ const layout=(d,minH=0)=>{
  // Keterangan status, di ruang kosong kanan bawah
  const kx=1350,ky=HT-122;if(ky>sp+hh/2+8){rect(kx,ky,20,16,'hi');text(kx+32,ky+14,'Akar masalah',16,700,'ink');[['Berpengaruh',4,'ink'],['Perlu dicek',1.5,'ink'],['Tidak berpengaruh',2,'off']].forEach(([t,w,c],n)=>{const y=ky+38+n*30;line(kx,y,kx+20,y,c,w,n===2);text(kx+32,y+6,t,16,600,c,{strike:n===2})})}
  return{W,H:HT,P}};
+// Versi tegak untuk layar sempit: kepala di atas, tulang belakang turun di kiri, teks selebar layar
+const layoutM=(d,W)=>{const P=[],SZ=15,LH=20,X=16,TX=36,TW=W-TX-6,line=(x1,y1,x2,y2,c,w,dash)=>P.push({k:'l',x1,y1,x2,y2,c,w,dash}),text=(x,y,t,sz,wt,c,o={})=>P.push({k:'t',x,y,t,sz,wt,c,...o});
+ const hl=wrap(d.problem.trim()||'Tulis masalah',W-32,20,700),hh=hl.length*26+24;P.push({k:'r',x:0,y:12,w:W,h:hh,c:'head',go:'problem'});hl.forEach((t,n)=>text(16,12+31+n*26,t,20,700,'onhead',{go:'problem'}));
+ const y0=12+hh;let y=y0+30,last=y;
+ for(const f of blocks(d,TW,SZ,LH)){const col=f.on?'ink':'off',go=`f.${f.i}`;line(X,y+38,TX,y+18,col,f.on?3:2,!f.on);
+  P.push({k:'r',x:TX,y,w:f.on?150:TW,h:36,c:f.on?'head':'bg',s:f.on?null:'off',dash:!f.on,go});
+  f.on?text(TX+75,y+25,FN[f.i],18,800,'onhead',{mid:1,go}):(text(TX+12,y+24,FN[f.i],16,800,'off',{strike:1,go}),text(TX+24+tw(FN[f.i],16,800),y+24,W<330?'Dimatikan':'Tidak berpengaruh',14,600,'off',{go}));
+  last=y+38;y+=50;
+  for(const c of f.cs){const no=c.s==='tidak',cc=no?'off':'ink';for(const b of c.B){if(b.hi){P.push({k:'r',x:TX,y,w:Math.max(...b.l.map(t=>tw(t,SZ,800)))+16,h:b.l.length*LH+6,c:'hi',go:b.go});y+=1}
+    b.l.forEach((t,n)=>text(TX+(b.hi?8:2),y+LH*n+16,t,SZ,b.wt,b.hi?'onhi':cc,{strike:no,go:b.go}));y+=b.l.length*LH+(b.hi?11:3)}
+   y+=6;line(W-4,y,X,y,cc,c.s==='ya'?4:1.5,no);last=y;y+=16}
+  y+=14}
+ line(X,y0+10,X,last,'ink',5);P.push({k:'p',pts:[[X,y0],[X-10,y0+15],[X+10,y0+15]],c:'ink'});
+ return{W,H:y,P}};
 const toSVG=({W,H,P})=>{const v=c=>`var(--${c})`,g=p=>p.go?` data-go="${p.go}"`:'';return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fishbone: ${esc(D().problem)}" font-family="${FF}">`+P.map(p=>p.k==='l'?`<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${v(p.c)}" stroke-width="${p.w}"${p.dash?' stroke-dasharray="7 5"':''}/>`:p.k==='r'?`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="4" fill="${v(p.c)}"${p.s?` stroke="${v(p.s)}" stroke-width="2"`:''}${p.dash?' stroke-dasharray="7 5"':''}${g(p)}/>`:p.k==='p'?`<polygon points="${p.pts.join(' ')}" fill="${v(p.c)}"${g(p)}/>`:p.k==='a'?`<path d="M${p.x} ${p.y}l-11 -5v10z" fill="${v(p.c)}"/>`:`<text x="${p.x}" y="${p.y}" font-size="${p.sz}" font-weight="${p.wt}" fill="${v(p.c)}"${p.mid?' text-anchor="middle"':''}${p.strike?' text-decoration="line-through"':''}${g(p)}>${esc(p.t)}</text>`).join('')+'</svg>'};
 const PAL={bg:'#fff',ink:'#101418',mute:'#5b6670',off:'#87919a',line:'#b9c1c7',soft:'#f3f4f5',hi:'#ffd84a',onhi:'#101418',head:'#101418',onhead:'#fff'};
 const paint=(c,P)=>{for(const p of P){c.setLineDash(p.dash?[7,5]:[]);const col=PAL[p.c];c.fillStyle=c.strokeStyle=col;
@@ -247,30 +256,32 @@ const paint=(c,P)=>{for(const p of P){c.setLineDash(p.dash?[7,5]:[]);const col=P
 const ta=(p,v,ph='',cl='',lab='')=>`<textarea rows="1" id="${p}" data-p="${p}" class="${cl}" placeholder="${esc(ph)}"${lab?` aria-label="${esc(lab)}"`:''}>${esc(v)}</textarea>`;
 const grow=()=>{if(CSS.supports('field-sizing','content'))return;document.querySelectorAll('textarea').forEach(e=>{e.style.height='auto';e.style.height=e.scrollHeight+2+'px'})};
 const note=()=>{const d=D(),e=d.log&&log.some(x=>x.id===d.log);$('note').hidden=!e&&!d.sample;$('note').textContent=e?'Mengedit analisa dari log. Ekspor akan memperbarui entri yang sama.':'Isi di bawah adalah contoh.'};
-const draw=()=>{const d=D();$('fig').innerHTML=toSVG(layout(d));const n={ya:0,cek:0,tidak:0};d.f.forEach(f=>f.c.forEach(c=>{if(c.t.trim())n[f.on?c.s:'tidak']++}));
+const draw=()=>{const d=D();figW=$('fig').clientWidth;$('fig').innerHTML=toSVG(figW<1000?layoutM(d,Math.max(280,figW)):layout(d));const n={ya:0,cek:0,tidak:0};d.f.forEach(f=>f.c.forEach(c=>{if(c.t.trim())n[f.on?c.s:'tidak']++}));
  const off=FN.filter((_,i)=>!d.f[i].on);$('sum').innerHTML=`<span><b>${n.ya}</b> berpengaruh</span><span><b>${n.cek}</b> perlu dicek</span><span><b>${n.tidak}</b> tidak berpengaruh</span>${off.length?`<span>Faktor dimatikan: <b>${off.join(', ')}</b></span>`:''}`;note()};
-// Penyebab yang masuk why-why: berstatus Berpengaruh, atau sudah punya why lanjutan / akar masalah
-const active=d=>d.f.flatMap((f,i)=>f.on?f.c.map((c,j)=>({c,i,j})).filter(({c})=>c.s==='ya'||c.s!=='tidak'&&(c.r.trim()||c.w.some(w=>w.trim()))):[]);
-const drawWs=()=>{$('ws').innerHTML=active(D()).map(({c,i,j})=>{const b=`f.${i}.c.${j}`;return`<div class="w"><h3><small>${FN[i]}, akar masalah</small><span class="${c.r.trim()?'':'no'}">${esc(c.r.trim()||'Belum diisi')}</span></h3><ol>${[c.t,...c.w].map((w,k)=>w.trim()?`<li><b>Why ${k+1}</b>${esc(w)}</li>`:'').join('')}</ol><div class="wa"><label class="g"><span>Tindakan perbaikan</span>${ta(b+'.a',c.a,'Tindakan agar tidak terulang')}</label><label><span>PIC</span><input id="${b}.p" data-p="${b}.p" value="${esc(c.p)}"></label><label><span>Target selesai</span><input type="date" id="${b}.d" data-p="${b}.d" value="${esc(c.d)}"></label></div></div>`}).join('')||'<p class="empty">Belum ada analisa why. Isi Why 1 lalu tambah why di bagian Faktor penyebab.</p>'};
+// Penyebab yang masuk why-why: semua yang terisi dan tidak ditandai Tidak berpengaruh
+const active=d=>d.f.flatMap((f,i)=>f.on?f.c.map((c,j)=>({c,i,j})).filter(({c})=>c.s!=='tidak'&&root(c)):[]);
+const opened=new Set();
 const render=()=>{const d=D();
- $('ident').innerHTML=ID.map(([k,l,cl,ph])=>`<label class="${cl}"><span>${l}</span>${k==='problem'?ta(k,d[k],ph):`<input id="${k}" data-p="${k}" type="${k==='tgl'?'date':'text'}" value="${esc(d[k])}">`}</label>`).join('');
+ $('ident').innerHTML=ID.map(([k,l,cl,ph])=>`<label class="${cl}"><span>${l}</span>${k==='tgl'?`<input id="${k}" data-p="${k}" type="date" value="${esc(d[k])}">`:ta(k,d[k],ph)}</label>`).join('');
  $('fs').innerHTML=d.f.map((f,i)=>`<div class="f${f.on?'':' off'}" id="f.${i}"><div class="fh"><h3>${FN[i]}</h3><button class="sw" id="sw${i}" role="switch" aria-checked="${f.on}" aria-label="Faktor ${FN[i]} berpengaruh" data-act="fac" data-i="${i}">${f.on?'Dianalisa':'Tidak berpengaruh'}<i></i></button></div>
  ${f.on?'':`<label><span>Alasan tidak berpengaruh</span>${ta(`f.${i}.n`,f.n,'Hasil cek atau bukti')}</label>`}
- ${f.c.map((c,j)=>{const b=`f.${i}.c.${j}`,live=f.on&&c.s!=='tidak';return`<div class="c ${c.s}">${live?`<label class="rt"><span>Akar masalah</span>${ta(b+'.r',c.r,'Diisi setelah why terakhir')}</label>`:''}
+ ${f.c.map((c,j)=>{const b=`f.${i}.c.${j}`,live=f.on&&c.s!=='tidak';return`<div class="c ${c.s}">${live?`<div class="rt" data-root="${i}.${j}"${root(c)?'':' hidden'}><small>Akar masalah</small><span>${esc(root(c))}</span></div>`:''}
  <div class="y"><span>Why 1</span>${ta(b+'.t',c.t,FQ[i],'t',`Why 1 ${FN[i]}, penyebab ${j+1}`)}</div>
  ${live?c.w.map((w,k)=>`<div class="y"><span>Why ${k+2}</span>${ta(`${b}.w.${k}`,w,'Kenapa itu terjadi?','k x',`Why ${k+2} ${FN[i]}, penyebab ${j+1}`)}<button class="del" data-act="dw" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Hapus Why ${k+2}">Hapus</button></div>`).join('')+(c.w.length<WMAX-1?`<button class="aw" id="aw${i}-${j}" data-act="aw" data-i="${i}" data-j="${j}">Tambah why</button>`:''):''}
- ${f.on?`<div class="cr"><div class="seg" role="group" aria-label="Status">${[['cek','Cek'],['ya','Berpengaruh'],['tidak','Tidak']].map(([s,l])=>`<button class="${s}" id="s${i}-${j}-${s}" title="${ST[s]}" aria-pressed="${c.s===s}" data-act="st" data-i="${i}" data-j="${j}" data-s="${s}">${l}</button>`).join('')}</div></div>${c.s==='cek'?'':ta(b+'.n',c.n,c.s==='ya'?'Bukti atau hasil pengecekan':'Alasan tidak berpengaruh','','Bukti atau alasan')}<button class="del" style="justify-self:end" data-act="del" data-i="${i}" data-j="${j}">Hapus penyebab ini</button>`:''}</div>`}).join('')}
+ ${f.on?`<div class="cr"><div class="seg" role="group" aria-label="Status">${[['cek','Cek'],['ya','Berpengaruh'],['tidak','Tidak']].map(([s,l])=>`<button class="${s}" id="s${i}-${j}-${s}" title="${ST[s]}" aria-pressed="${c.s===s}" data-act="st" data-i="${i}" data-j="${j}" data-s="${s}">${l}</button>`).join('')}</div></div>${c.s==='cek'?'':ta(b+'.n',c.n,c.s==='ya'?'Bukti atau hasil pengecekan':'Alasan tidak berpengaruh','','Bukti atau alasan')}${live?`<details class="act" data-k="${i}.${j}"${opened.has(i+'.'+j)||c.a||c.p||c.d?' open':''}><summary>Tindakan perbaikan</summary><div><label class="g"><span>Tindakan</span>${ta(b+'.a',c.a,'Tindakan agar tidak terulang')}</label><label><span>PIC</span>${ta(b+'.p',c.p)}</label><label><span>Target selesai</span><input type="date" id="${b}.d" data-p="${b}.d" value="${esc(c.d)}"></label></div></details>`:''}<button class="del" style="justify-self:end" data-act="del" data-i="${i}" data-j="${j}">Hapus penyebab ini</button>`:''}</div>`}).join('')}
  <button class="add" data-act="add" data-i="${i}">Tambah penyebab</button></div>`).join('');
- drawWs();
  $('hb').innerHTML=H.map((h,i)=>`<tr><th scope="row">${h[0]}</th>${[0,1].map(k=>`<td data-l="${k?'Rencana perbaikan':'Analisa masalah'}">${ta(`h.${i}.${k}`,d.h[i][k],h[k+1],'',`${h[0]}, ${k?'rencana perbaikan':'analisa masalah'}`)}</td>`).join('')}</tr>`).join('');
  draw();grow()};
 const redo=()=>{const a=document.activeElement?.id;render();if(a)$(a)?.focus({preventScroll:true})};
-document.querySelector('main').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const k=p.split('.'),l=k.pop();let o=D();for(const x of k)o=o[x];o[l]=e.target.value;delete D().sample;changed(true);if(p==='problem'||/^f\.\d\.c\.\d+\.(t|r|w\.\d+)$/.test(p)){draw();if(p!=='problem')drawWs()}else note();grow()});
+document.querySelector('main').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const k=p.split('.'),l=k.pop();let o=D();for(const x of k)o=o[x];o[l]=e.target.value;delete D().sample;changed(true);if(p==='problem'||/^f\.\d\.c\.\d+\.(t|w\.\d+)$/.test(p)){draw();if(p!=='problem'){const[,i,,j]=p.split('.'),t=root(D().f[i].c[j]),el=document.querySelector(`[data-root="${i}.${j}"]`);if(el){el.hidden=!t;el.lastChild.textContent=t}}}else note();grow()});
 document.querySelector('main').addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){const el=$(g.dataset.go);el?.scrollIntoView({block:'center'});if(el?.matches('textarea'))el.focus({preventScroll:true});return}
  const b=e.target.closest('[data-act]');if(!b)return;const{act,i,j,k,s}=b.dataset,f=D().f[i];
  if(act==='fac')f.on=!f.on;if(act==='st')f.c[j].s=s;if(act==='del')f.c.splice(j,1);if(act==='add')f.c.push(cause());if(act==='aw')f.c[j].w.push('');if(act==='dw')f.c[j].w.splice(k,1);
  delete D().sample;changed();redo();if(act==='add')$(`f.${i}.c.${f.c.length-1}.t`).focus();if(act==='aw')$(`f.${i}.c.${j}.w.${f.c[j].w.length-1}`).focus();if(act==='dw')toast('Why dihapus. Pilih Urungkan untuk mengembalikan.');if(act==='del')toast('Penyebab dihapus. Pilih Urungkan untuk mengembalikan.')});
+document.querySelector('main').addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k&&e.target.matches('.act')){e.target.open?opened.add(k):opened.delete(k);grow()}},true);
+// Lebar layar berubah: gambar ulang diagram dan ukur ulang kotak teks
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if($('fig').clientWidth!==figW)draw();grow()},120)});
 $('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();draft=JSON.parse(last);lastT=0;$('undo').disabled=!hist.length;store();render()};
 const close=()=>{$('mfile').open=$('mexp').open=false};
 document.addEventListener('click',e=>{for(const m of['mfile','mexp'])if(!$(m).contains(e.target))$(m).open=false});
@@ -279,7 +290,7 @@ const up=()=>scrollTo({top:0});
 $('bnew').onclick=()=>{close();setDraft(blank());up();toast('Form dikosongkan. Pilih Urungkan untuk mengembalikan.')};
 $('bex').onclick=()=>{close();setDraft(sample());up()};
 $('golog').onclick=()=>$('log').scrollIntoView();
-const roots=d=>active(d).map(x=>x.c.r.trim()).filter(Boolean);
+const roots=d=>active(d).map(x=>root(x.c)).filter(Boolean);
 const drawLog=()=>{const q=$('q').value.trim().toLowerCase(),L=log.filter(e=>!q||[e.d.problem,e.d.area,e.d.tim,e.d.no,...roots(e.d)].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.at-a.at);
  $('golog').textContent=`Log (${log.length})`;$('q').hidden=!log.length;
  $('ls').innerHTML=L.map(e=>{const d=e.d,R=roots(d),t=esc(d.problem.trim()||'Tanpa judul');return`<div class="g"><div class="dt"><small>${e.at?'Diekspor':'Belum diekspor'}</small>${e.at?esc(new Date(e.at).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})):''}</div><div><b>${t}</b><small>${esc([d.area,d.no].filter(x=>x.trim()).join(', '))}</small></div><div><small>Akar masalah</small>${R.length?R.map(esc).join('<br>'):'Belum diisi'}</div><div class="ac">${[['pdf','PDF'],['jpg','JPG'],['edit','Edit'],['hapus','Hapus']].map(([a,l])=>`<button data-l="${a}" data-id="${esc(e.id)}" aria-label="${l} ${t}">${l}</button>`).join('')}</div></div>`}).join('')||`<p class="empty">${log.length?'Tidak ada log yang cocok dengan pencarian.':'Belum ada log. Setelah Anda mengekspor PDF atau JPG, analisanya tercatat di sini dan form kembali kosong.'}</p>`};
@@ -315,7 +326,7 @@ const pages=(d,opt)=>{const pg=[];let P,y;const t=(x,yy,s,sz,wt,c='ink',o={})=>P
  const table=(title,cols,rows)=>{const sum=cols.reduce((a,c)=>a+c[1],0),cw=cols.map(c=>c[1]/sum*(PW-2*M)),X=cw.map((_,i)=>M+cw.slice(0,i).reduce((a,b)=>a+b,0));
   const hd=()=>{cols.forEach((c,i)=>{r(X[i],y,cw[i],34,'head','head',1);t(X[i]+9,y+23,c[0],16,700,'onhead')});y+=34};
   const R=rows.map(row=>row.map((c,i)=>{const o=typeof c==='object'?c:{t:c};return{...o,l:wrap(o.t,cw[i]-18,SZ,o.b?700:500)}}));
-  const th=66+R.reduce((a,o)=>a+Math.max(...o.map(c=>c.l.length))*LH+14,0);if(y+150>bottom||(y+th>bottom&&th<=bottom-M-66))page();t(M,y+16,title,24,800);y+=32;hd();
+  const th=66+R.reduce((a,o)=>a+Math.max(...o.map(c=>c.l.length))*LH+14,0);if(y+150>bottom||(y+th>bottom&&th<=(bottom-M-66)*.45))page();t(M,y+16,title,24,800);y+=32;hd();
   for(const row of R){let L=row.map(c=>c.l),n=Math.max(...L.map(l=>l.length));
    while(n>0){const fit=Math.floor((bottom-y-14)/LH);if(fit<n&&(n*LH+14<=bottom-M-134||fit<1)){page();hd();continue}
     const k=Math.min(n,fit),h=k*LH+14;row.forEach((c,i)=>{r(X[i],y,cw[i],h,c.hi&&c.t?'hi':'bg','line',1);L[i].slice(0,k).forEach((s,q)=>t(X[i]+9,y+23+q*LH,s,SZ,c.b?700:500,c.c||'ink'))});y+=h;L=L.map(l=>l.slice(k));n-=k}}
@@ -323,7 +334,7 @@ const pages=(d,opt)=>{const pg=[];let P,y;const t=(x,yy,s,sz,wt,c='ink',o={})=>P
  page();
  if(opt[0]){const G=layout(d,(bottom-y)/((PW-2*M)/1600)),s=Math.min((PW-2*M)/G.W,(bottom-y)/G.H);P.push({k:'g',G,s,x:M+((PW-2*M)-G.W*s)/2,y:y+Math.max(0,(bottom-y-G.H*s)/2)});y=bottom}
  if(opt[1]){const rows=[];d.f.forEach((f,i)=>{if(!f.on)rows.push([{t:FN[i],b:1},'Seluruh faktor',{t:ST.tidak,c:'mute'},f.n||'-']);else f.c.forEach(c=>{if(c.t.trim())rows.push([{t:FN[i],b:1},c.t,{t:ST[c.s],b:c.s==='ya',c:c.s==='tidak'?'mute':'ink'},c.n||'-'])})});if(rows.length)table('Hasil verifikasi penyebab',[['Faktor',12],['Penyebab',36],['Status',15],['Bukti / alasan',37]],rows)}
- if(opt[2]){const A=active(d),n=Math.max(3,...A.map(({c})=>1+trim(c.w).length));if(A.length)table('Why-why analysis',[['Faktor',10],['Akar masalah',16],...Array.from({length:n},(_,k)=>['Why '+(k+1),12]),['Perbaikan',15],['PIC',9.5],['Target',8.5]],A.map(({c,i})=>[{t:FN[i],b:1},{t:c.r,hi:1,b:1},...Array.from({length:n},(_,k)=>(k?c.w[k-1]:c.t)||'-'),c.a||'-',c.p||'-',tglID(c.d)||'-']))}
+ if(opt[2]){const A=active(d),n=Math.max(3,...A.map(({c})=>1+trim(c.w).length));if(A.length)table('Why-why analysis',[['Faktor',10],['Akar masalah',16],...Array.from({length:n},(_,k)=>['Why '+(k+1),12]),['Perbaikan',15],['PIC',9.5],['Target',8.5]],A.map(({c,i})=>[{t:FN[i],b:1},{t:root(c),hi:1,b:1},...Array.from({length:n},(_,k)=>(k?c.w[k-1]:c.t)||'-'),c.a||'-',c.p||'-',tglID(c.d)||'-']))}
  if(opt[3])table('Tabel 5W-2H',[['Aspek',12],['Analisa masalah',44],['Rencana perbaikan',44]],H.map((h,i)=>[{t:h[0],b:1},d.h[i][0]||'-',d.h[i][1]||'-']));
  pg.forEach((p,i)=>p.push({k:'t',x:PW-M-90,y:PH-34,t:`Halaman ${i+1} / ${pg.length}`,sz:14,wt:500,c:'mute'}));return pg};
 const drawPage=(c,p)=>{c.fillStyle='#fff';c.fillRect(0,0,PW,PH);for(const q of p){if(q.k==='g'){c.save();c.translate(q.x,q.y);c.scale(q.s,q.s);paint(c,q.G.P);c.restore()}else paint(c,[q])}};
@@ -353,7 +364,7 @@ const start=s=>{if(begun)return;begun=true;let x=s?.draft||s?.all?s:null;if(!x)t
  if(Array.isArray(x?.all)){const A=x.all.map(norm).filter(d=>!d.sample&&!empty(d)),c=x.all[x.cur|0],o=c&&!c.sample&&!empty(norm(c))?norm(c):null;x={draft:o,log:A.filter(d=>JSON.stringify(d)!==JSON.stringify(o)).map(d=>({d}))}}
  if(x){log=(Array.isArray(x.log)?x.log:[]).map(entry);const d=norm(x.draft);draft=empty(d)?blank():d}
  last=JSON.stringify(draft);store();render();drawLog();
- Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 18px Manrope'))).then(draw).catch(()=>{})};
+ Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 18px Manrope'))).then(()=>{draw();grow()}).catch(()=>{})};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
 </script>
