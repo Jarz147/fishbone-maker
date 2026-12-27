@@ -118,14 +118,14 @@ details.x summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .h{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--line)}
 .h th,.h td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
 .h thead th{background:var(--ink);color:var(--bg)}
-.h tbody th{width:24%}.h tbody th small{display:block;font-weight:500;color:var(--mute);font-size:14px}
-@media(max-width:700px){.h thead{display:none}.h tr{display:grid}.h tbody th{width:auto;border-bottom:0}.h td{border:0;padding-top:0}.h td::before{content:attr(data-l);font-size:14px;font-weight:600;color:var(--mute)}.h tr+tr{border-top:1px solid var(--line)}}
+.h tbody th{width:10%}.h td{width:22.5%}.h tbody th small{display:block;font-weight:500;color:var(--mute);font-size:14px}
+@media(max-width:860px){.h thead{display:none}.h tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.h tbody th{width:auto;border:0;grid-column:span 2}.h td{width:auto;border:0;padding-top:0}.h .full{grid-column:span 2}.h td::before{content:attr(data-l);font-size:14px;font-weight:600;color:var(--mute)}.h tr+tr{border-top:1px solid var(--line)}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:600;width:max-content;max-width:calc(100% - 32px);z-index:9}
 dialog{border:1px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px;max-width:380px}dialog::backdrop{background:#0008}dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 </style>
 <section id="hw"><div class="wrap">
-<div class="hd"><h2>Tabel 5W-2H</h2><p>Kolom kiri menjelaskan masalahnya, kolom kanan rencana perbaikannya.</p></div>
-<table class="h"><thead><tr><th>Aspek</th><th>Analisa masalah</th><th>Rencana perbaikan</th></tr></thead><tbody id="hb"></tbody></table></div></section>
+<div class="hd"><h2>Tabel 5W-2H</h2><p>Jelaskan masalahnya, bandingkan standard dengan actual, lalu isi rencana perbaikannya.</p></div>
+<table class="h"><thead><tr><th>Aspek</th><th>Analisa masalah</th><th>Standard</th><th>Actual</th><th>Rencana perbaikan</th></tr></thead><tbody id="hb"></tbody></table></div></section>
 
 <style>
 #log{scroll-margin-top:8px}
@@ -151,6 +151,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const FN=['Man','Machine','Methode','Material','Environment'];
 const FQ=['Skill, kelelahan, kepatuhan operator','Kondisi mesin, tool, jig, sensor','Prosedur, setting, jadwal PM','Bahan baku, part, konsumabel','Suhu, debu, getaran, pencahayaan'];
 const ST={cek:'Perlu dicek',ya:'Berpengaruh',tidak:'Tidak berpengaruh'};
+// Kolom 5W-2H: [judul, indeks data, lebar ekspor]. Indeks 0 dan 1 dipertahankan supaya log lama tetap terbaca
+const HC=[['Analisa masalah',0,24],['Standard',2,20],['Actual',3,20],['Rencana perbaikan',1,24]];
 const H=[['What','Apa masalahnya?','Apa yang diperbaiki?'],['Why','Kenapa ini jadi masalah?','Kenapa perlu diperbaiki?'],['Where','Di mana terjadi?','Di mana dikerjakan?'],['When','Kapan terjadi?','Kapan dikerjakan?'],['Who','Siapa yang menemukan / terdampak?','Siapa yang mengerjakan?'],['How','Bagaimana kejadiannya?','Bagaimana caranya?'],['How much','Berapa besar kerugiannya?','Berapa biayanya?']];
 const ID=[['problem','Masalah (kepala ikan)','p','Contoh: motor conveyor sering trip'],['area','Area / mesin','',''],['tgl','Tanggal','',''],['tim','Tim analisa','s',''],['no','No. dokumen','s',''],['buat','Dibuat oleh','s',''],['periksa','Diperiksa oleh','s',''],['setuju','Disetujui oleh','s','']];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -161,20 +163,20 @@ const S=v=>typeof v==='string'?v:'';
 const WMAX=10,trim=w=>{w=w.map(S).slice(0,WMAX-1);while(w.length&&!w.at(-1).trim())w.pop();return w};
 const root=c=>[c.t,...c.w].map(x=>x.trim()).filter(Boolean).at(-1)||'';
 const cause=(t='',s='cek',n='',o={})=>({t,s,n,w:o.w||[],a:o.a||'',p:o.p||'',d:o.d||''});
-const blank=()=>({problem:'',area:'',tgl:today(),tim:'',no:'',buat:'',periksa:'',setuju:'',f:FN.map(()=>({on:true,n:'',c:[cause()]})),h:H.map(()=>['',''])});
+const blank=()=>({problem:'',area:'',tgl:today(),tim:'',no:'',buat:'',periksa:'',setuju:'',f:FN.map(()=>({on:true,n:'',c:[cause()]})),h:H.map(()=>['','','',''])});
 // Menormalkan data dari berkas atau penyimpanan supaya bentuknya selalu lengkap
 // Data lama punya kolom akar masalah sendiri: pindahkan jadi why terakhir
 const oldRoot=(w,t,r)=>{r=r.trim();return r&&r!==([t,...w].at(-1)||'').trim()?[...w,r]:w};
 const norm=d=>{const b=blank();if(!d||typeof d!=='object')return b;for(const k of['problem','area','tgl','tim','no','buat','periksa','setuju'])b[k]=S(d[k]);if(S(d.log))b.log=d.log;if(d.sample)b.sample=true;
  b.f=FN.map((_,i)=>{const f=d.f?.[i]||{};return{on:f.on!==false,n:S(f.n),c:(Array.isArray(f.c)?f.c:[]).map(c=>cause(S(c?.t),ST[c?.s]?c.s:'cek',S(c?.n),{w:oldRoot(trim(Array.isArray(c?.w)?c.w:[]),S(c?.t),S(c?.r)),a:S(c?.a),p:S(c?.p),d:S(c?.d)}))}});
- b.h=H.map((_,i)=>[S(d.h?.[i]?.[0]),S(d.h?.[i]?.[1])]);return b};
+ b.h=H.map((_,i)=>[0,1,2,3].map(k=>S(d.h?.[i]?.[k])));return b};
 const sample=()=>({...blank(),sample:true,problem:'Motor conveyor sering trip overload saat jam produksi',area:'Conveyor C-02',tim:'Maintenance shift 1',f:[
  {on:true,n:'',c:[cause('Operator menaruh beban melebihi standar','tidak','Beban aktual 40 kg, standar maksimal 60 kg'),cause('Teknisi baru belum training cek arus motor')]},
  {on:true,n:'',c:[cause('Bearing motor aus sehingga putaran berat','ya','Bearing kasar saat diputar tangan, arus naik ke 9,8 A',{w:['Grease di dalam bearing kering','Motor tidak pernah dilumasi ulang','Item pelumasan bearing belum masuk checksheet PM'],a:'Ganti bearing, tambah item pelumasan 3 bulanan di checksheet',p:'Maintenance'}),cause('Kopling motor dan gearbox tidak sejajar'),cause('Setting overload relay terlalu rendah','tidak','Setting 8,5 A, sesuai nameplate motor')]},
  {on:true,n:'',c:[cause('Tidak ada batas arus untuk tindakan awal','ya','Checksheet hanya mencatat “OK / NG”',{w:['Arus dicatat tanpa angka','Format checksheet tidak memuat nilai dan batas arus'],a:'Revisi checksheet: kolom ampere dan batas peringatan',p:'Engineering'}),cause('Urutan start conveyor tidak sesuai instruksi kerja')]},
  {on:true,n:'',c:[cause('Tipe grease tidak sesuai suhu kerja'),cause('Bearing pengganti bukan spesifikasi asli')]},
  {on:false,n:'Suhu area 34 °C dan kipas motor bersih, masih dalam batas',c:[cause('Suhu area terlalu tinggi'),cause('Debu menutup kipas pendingin motor')]}],
- h:[['Motor conveyor trip overload','Ganti bearing dan perbaiki checksheet PM'],['Line berhenti, target produksi tidak tercapai','Supaya trip tidak terulang'],['Conveyor C-02, panel motor utama','Conveyor C-02'],['Siang hari, setelah motor jalan sekitar 3 jam','Saat line berhenti akhir pekan'],['Ditemukan operator line','Teknisi maintenance'],['Arus naik bertahap lalu overload relay bekerja','Lepas motor, ganti bearing, lumasi, ukur arus ulang'],['4 kali trip, total henti 95 menit','Biaya bearing dan grease, diisi setelah penawaran']]});
+ h:[['Motor conveyor trip overload','Ganti bearing dan perbaiki checksheet PM','Motor jalan terus tanpa trip','Trip overload saat produksi'],['Line berhenti, target produksi tidak tercapai','Supaya trip tidak terulang','Line jalan sesuai jadwal','Line berhenti 4 kali'],['Conveyor C-02, panel motor utama','Conveyor C-02'],['Siang hari, setelah motor jalan sekitar 3 jam','Saat line berhenti akhir pekan','Stabil sepanjang shift','Trip setelah sekitar 3 jam'],['Ditemukan operator line','Teknisi maintenance'],['Arus naik bertahap lalu overload relay bekerja','Lepas motor, ganti bearing, lumasi, ukur arus ulang','Arus maksimal 8,5 A','Arus naik ke 9,8 A'],['4 kali trip, total henti 95 menit','Biaya bearing dan grease, diisi setelah penawaran','Henti 0 menit','Henti 95 menit']]});
 
 let figW=0,draft=blank(),log=[],delId='',hist=[],last='',lastT=0,toastT;
 // Benar bila form belum berisi apa pun (tanggal tidak dihitung)
@@ -270,7 +272,7 @@ const render=()=>{const d=D();
  ${live?c.w.map((w,k)=>`<div class="y"><span>Why ${k+2}</span>${ta(`${b}.w.${k}`,w,'Kenapa itu terjadi?','k x',`Why ${k+2} ${FN[i]}, penyebab ${j+1}`)}<button class="del" data-act="dw" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Hapus Why ${k+2}">Hapus</button></div>`).join('')+(c.w.length<WMAX-1?`<button class="aw" id="aw${i}-${j}" data-act="aw" data-i="${i}" data-j="${j}">Tambah why</button>`:''):''}
  ${f.on?`<div class="cr"><div class="seg" role="group" aria-label="Status">${[['cek','Cek'],['ya','Berpengaruh'],['tidak','Tidak']].map(([s,l])=>`<button class="${s}" id="s${i}-${j}-${s}" title="${ST[s]}" aria-pressed="${c.s===s}" data-act="st" data-i="${i}" data-j="${j}" data-s="${s}">${l}</button>`).join('')}</div></div>${c.s==='cek'?'':ta(b+'.n',c.n,c.s==='ya'?'Bukti atau hasil pengecekan':'Alasan tidak berpengaruh','','Bukti atau alasan')}${live?`<details class="act" data-k="${i}.${j}"${opened.has(i+'.'+j)||c.a||c.p||c.d?' open':''}><summary>Tindakan perbaikan</summary><div><label class="g"><span>Tindakan</span>${ta(b+'.a',c.a,'Tindakan agar tidak terulang')}</label><label><span>PIC</span>${ta(b+'.p',c.p)}</label><label><span>Target selesai</span><input type="date" id="${b}.d" data-p="${b}.d" value="${esc(c.d)}"></label></div></details>`:''}<button class="del" style="justify-self:end" data-act="del" data-i="${i}" data-j="${j}">Hapus penyebab ini</button>`:''}</div>`}).join('')}
  <button class="add" data-act="add" data-i="${i}">Tambah penyebab</button></div>`).join('');
- $('hb').innerHTML=H.map((h,i)=>`<tr><th scope="row">${h[0]}</th>${[0,1].map(k=>`<td data-l="${k?'Rencana perbaikan':'Analisa masalah'}">${ta(`h.${i}.${k}`,d.h[i][k],h[k+1],'',`${h[0]}, ${k?'rencana perbaikan':'analisa masalah'}`)}</td>`).join('')}</tr>`).join('');
+ $('hb').innerHTML=H.map((h,i)=>`<tr><th scope="row">${h[0]}</th>${HC.map(([l,k])=>`<td data-l="${l}"${k<2?' class="full"':''}>${ta(`h.${i}.${k}`,d.h[i][k],k<2?h[k+1]:k===2?'Kondisi seharusnya':'Kondisi nyata','',`${h[0]}, ${l}`)}</td>`).join('')}</tr>`).join('');
  draw();grow()};
 const redo=()=>{const a=document.activeElement?.id;render();if(a)$(a)?.focus({preventScroll:true})};
 document.querySelector('main').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const k=p.split('.'),l=k.pop();let o=D();for(const x of k)o=o[x];o[l]=e.target.value;delete D().sample;changed(true);if(p==='problem'||/^f\.\d\.c\.\d+\.(t|w\.\d+)$/.test(p)){draw();if(p!=='problem'){const[,i,,j]=p.split('.'),t=root(D().f[i].c[j]),el=document.querySelector(`[data-root="${i}.${j}"]`);if(el){el.hidden=!t;el.lastChild.textContent=t}}}else note();grow()});
@@ -335,7 +337,7 @@ const pages=(d,opt)=>{const pg=[];let P,y;const t=(x,yy,s,sz,wt,c='ink',o={})=>P
  if(opt[0]){const G=layout(d,(bottom-y)/((PW-2*M)/1600)),s=Math.min((PW-2*M)/G.W,(bottom-y)/G.H);P.push({k:'g',G,s,x:M+((PW-2*M)-G.W*s)/2,y:y+Math.max(0,(bottom-y-G.H*s)/2)});y=bottom}
  if(opt[1]){const rows=[];d.f.forEach((f,i)=>{if(!f.on)rows.push([{t:FN[i],b:1},'Seluruh faktor',{t:ST.tidak,c:'mute'},f.n||'-']);else f.c.forEach(c=>{if(c.t.trim())rows.push([{t:FN[i],b:1},c.t,{t:ST[c.s],b:c.s==='ya',c:c.s==='tidak'?'mute':'ink'},c.n||'-'])})});if(rows.length)table('Hasil verifikasi penyebab',[['Faktor',12],['Penyebab',36],['Status',15],['Bukti / alasan',37]],rows)}
  if(opt[2]){const A=active(d),n=Math.max(3,...A.map(({c})=>1+trim(c.w).length));if(A.length)table('Why-why analysis',[['Faktor',10],['Akar masalah',16],...Array.from({length:n},(_,k)=>['Why '+(k+1),12]),['Perbaikan',15],['PIC',9.5],['Target',8.5]],A.map(({c,i})=>[{t:FN[i],b:1},{t:root(c),hi:1,b:1},...Array.from({length:n},(_,k)=>(k?c.w[k-1]:c.t)||'-'),c.a||'-',c.p||'-',tglID(c.d)||'-']))}
- if(opt[3])table('Tabel 5W-2H',[['Aspek',12],['Analisa masalah',44],['Rencana perbaikan',44]],H.map((h,i)=>[{t:h[0],b:1},d.h[i][0]||'-',d.h[i][1]||'-']));
+ if(opt[3])table('Tabel 5W-2H',[['Aspek',10],...HC.map(([l,,w])=>[l,w])],H.map((h,i)=>[{t:h[0],b:1},...HC.map(([,k])=>d.h[i][k]||'-')]));
  pg.forEach((p,i)=>p.push({k:'t',x:PW-M-90,y:PH-34,t:`Halaman ${i+1} / ${pg.length}`,sz:14,wt:500,c:'mute'}));return pg};
 const drawPage=(c,p)=>{c.fillStyle='#fff';c.fillRect(0,0,PW,PH);for(const q of p){if(q.k==='g'){c.save();c.translate(q.x,q.y);c.scale(q.s,q.s);paint(c,q.G.P);c.restore()}else paint(c,[q])}};
 const blobOf=cv=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('canvas')),'image/jpeg',.93));
